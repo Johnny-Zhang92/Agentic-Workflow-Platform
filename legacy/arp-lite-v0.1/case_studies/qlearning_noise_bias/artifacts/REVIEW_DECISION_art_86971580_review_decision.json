@@ -1,0 +1,124 @@
+{
+  "decision": "major_revision",
+  "editor": {
+    "decision": "major_revision",
+    "summary": "三位审稿人平均分0.30。方法维度存在 critical 问题：主偏差指标 B 的口径为 null，但 Results 与 Discussion 仍报告并比较 bias 及 bias 差，导致核心指标不可解释，H1 方向与结论无法核对。另有 Double Q-learning 更新规则不完整、D_s 与表1 bias 差符号口径矛盾、实验定义与逐种子配对数据缺失、写作中假设编号和表格/来源引用不规范等 major/minor 问题。",
+    "reason": "存在 critical 问题，按规则不得 accept；核心 bias 结论缺乏可定义、可核对证据，实验不可完全复现，证据不足以支持依赖 bias 比较和 H1-H3 的核心结论。问题可通过补充定义、统一符号、重报表1/H1、补全算法与逐种子结果、规范写作和来源引用进行大修后重审，因此决定 major_revision。"
+  },
+  "mean_score": 0.3,
+  "issues": [
+    {
+      "category": "method_error",
+      "severity": "critical",
+      "description": "Method明确写“主偏差B口径为null，需预定义C_all/C_max/C_greedy”，但Results与Discussion仍报告并比较bias及bias差。由于核心指标B未定义，无法判断表1的bias数值含义，也无法核对H1的方向与结论。",
+      "required_action": "在Method中给出B的精确定义（是有符号偏差还是绝对偏差、针对全动作/最大Q值/贪心动作中的哪一种），并给出C_all/C_max/C_greedy规则；据此重报表1与H1。若无法提供，删除bias比较与H1结论，仅保留可定义的RMSE描述。",
+      "target_module": "RESEARCH"
+    },
+    {
+      "category": "algorithm_error",
+      "severity": "major",
+      "description": "Double Q-learning实现规则不完整：Method只给出Q1(0)=Q2(0)=0、以0.5概率更新Q1否则Q2、按(Q1+Q2)/2选动作，未给出更新目标值如何使用另一张Q表、更新方向及行为策略等细节，无法确认候选实现是标准Double Q-learning，也无法核对与Q-learning的算法差异。",
+      "required_action": "在Method中补全Double Q-learning更新公式（包括目标值、更新表选择、动作选择规则）并与Q-learning并列；若材料缺失，则标null并声明不能声称候选为标准Double Q-learning，删除算法差异相关结论。",
+      "target_module": "RESEARCH"
+    },
+    {
+      "category": "method_error",
+      "severity": "major",
+      "description": "符号口径矛盾：Method定义D_s(σ)=B_{Q,s}(σ)-B_{DQ,s}(σ)，正值表示Double Q偏差更低；Results说明表1 bias差为候选聚合bias减基线聚合bias。以0.5档为例，表1候选bias=0.000738、基线bias=-0.08831、bias差=0.089048；按D_s定义（基线减候选），其符号与表1“候选减基线”的0.089048相反，导致H1方向解释混乱。",
+      "required_action": "统一D_s与表1差的符号，明确bias定义，并据此重算或重述H1；若无法统一，删除“偏差抑制/偏差更低/趋势”结论，仅报告无方向性描述。",
+      "target_module": "RESEARCH"
+    },
+    {
+      "category": "related_work",
+      "severity": "major",
+      "description": "材料明确不引入文献，Introduction未提供与已有Q-learning/Double Q-learning方法的差异论证，也未说明本文相对已有工作的贡献；来源未提供。因此无法评估方法新颖性与差异是否充分。",
+      "required_action": "若本文定位为内部复现/实证报告，在Introduction明确声明并限定贡献范围；否则补充与已有方法的差异讨论及可核验来源；来源未提供时写“未提供来源”，不得编造引用。",
+      "target_module": "IDEA"
+    },
+    {
+      "category": "experiment_support",
+      "severity": "major",
+      "description": "Method/Results 将奖励生成公式、0.5/2.0 噪声参数映射、奖励随机源与 Q* 耦合、主偏差 B 及 C_all/C_max/C_greedy 规则标为 null；因此表1的 bias 字段和 H1 相关比较缺少可核对定义，实验不可完全复现。虽然稿件已明确不可复现，但实验维度上仍不足以达到可发表标准。",
+      "required_action": "在 Method/附录中给出上述缺失定义（奖励分布与噪声映射、随机源与种子耦合、B 及三类口径）；若材料确实未提供，则保留 null，并在 Results 中不解释依赖这些定义的 bias 数值，且在 Limitations 明确不可复现的结论边界。",
+      "target_module": "RESEARCH"
+    },
+    {
+      "category": "experiment_support",
+      "severity": "major",
+      "description": "结果表1的 bias 差明确为候选聚合 bias 减基线聚合 bias，而 Method 中 D_s 定义为 B_Q-B_DQ；二者符号方向相反，且主偏差 B 未定义，读者无法判断 0.089048/0.254845 对应偏差抑制、绝对偏差还是其他口径。",
+      "required_action": "明确表1 bias 的物理定义（有符号/绝对、贪心/全动作、聚合规则），并在表头或正文给出与 D_s 的符号关系；若无法定义 B，则删除对 bias 差方向的解释，仅保留数值并列。",
+      "target_module": "RESEARCH"
+    },
+    {
+      "category": "experiment_support",
+      "severity": "major",
+      "description": "材料清单列有 raw_runs.csv/metrics_by_seed.csv（如 art_79987e4d、art_8688979d 等），但 Results 仅给部分逐种子示例，未报告完整的逐种子 B_Q/B_DQ、RMSE_Q/RMSE_DQ、D_s 与 ΔRMSE_s；因此 H1-H3 的配对口径无法核对，聚合均值也无法看出 4 个种子的离散性。",
+      "required_action": "从已列出的逐种子结果/原始数据中补全表格：每个噪声档、每个种子的 Q 与 Double Q 的 bias、RMSE、收敛步，以及 D_s 和 ΔRMSE_s；若这些 artifact 不可用，则明确说明，并删除任何依赖逐种子配对比较的结论。",
+      "target_module": "RESEARCH"
+    },
+    {
+      "category": "paper_structure",
+      "severity": "major",
+      "description": "摘要、Results、Discussion反复引用H1-H3，但正文没有在Introduction或Method中完整列出H1-H3的命题、比较对象、指标与判定口径，假设编号悬空，读者无法对应。",
+      "required_action": "在Introduction或Method中新增“假设”段落，逐条写出H1-H3的完整陈述、变量、方向与判定规则；对因口径缺失而无法检验的假设，在同一处明确标注“仅登记为未检验”，并确保摘要、Results、Discussion使用同一编号。",
+      "target_module": "WRITING"
+    },
+    {
+      "category": "figure_inconsistency",
+      "severity": "major",
+      "description": "正文多次引用“结果表1”“结果表2”，但稿件未插入表格本身，仅以文字摘述若干数值；表1的聚合统计量（候选/基线bias与RMSE是何种聚合、样本数n）和表2“部分逐种子”的覆盖范围均未在表注中定义，无法核对图表与正文一致性。",
+      "required_action": "在Results中插入表1和表2，表1表注定义bias/RMSE的计算公式、符号方向、聚合函数与样本数，表2表注列出包含的噪声档、种子、方法及字段范围；若材料未提供完整表格，则删除“表1/表2”指代或改为“文本摘要”，并明确说明未提供完整表格。",
+      "target_module": "WRITING"
+    },
+    {
+      "category": "paper_structure",
+      "severity": "major",
+      "description": "稿件大量使用数据审计/元审稿语言，如标题“未提供来源”、摘要和正文中的“null”“材料要求”“从执行记录”“来源未提供”“不编造作者、DOI、URL或期刊”等，结构上更像内部报告而非规范学术论文，破坏摘要、方法、结果与讨论的学术表述。",
+      "required_action": "重写相关段落：标题改用研究主题或标注“未提供标题”；摘要只保留研究问题、数据、主要发现与限制；将缺失项集中到Limitations，用“未提供/不可获得”而非“null”；删除“不编造作者...”等元话语，将材料来源信息移入数据可用性声明或材料表。",
+      "target_module": "WRITING"
+    },
+    {
+      "category": "citation_error",
+      "severity": "major",
+      "description": "正文声称所有事实与数字来自内部材料，但没有在Method、Experiments、Results中按Artifact ID或引用标注具体来源；稿件内也没有呈现材料与来源表，引用规范不足。",
+      "required_action": "在首次使用数据处标注材料表中列出的对应Artifact ID（仅使用材料中已有的ID），并在文末增加“材料与来源”表列出Artifact ID、类型和文件；不得编造外部文献、DOI、URL或期刊名。",
+      "target_module": "WRITING"
+    },
+    {
+      "category": "method_error",
+      "severity": "minor",
+      "description": "Method称方案文本中4000步/种子0–2与实际执行不一致处从执行记录，实际配置为6000步/种子{0,1,2,99}，但未说明偏离方案的原因及其对假设检验的影响。",
+      "required_action": "在Method明确最终执行配置，并说明与方案文本不一致的原因及对比较结论的影响；若无法说明，将结论限定为实际执行配置下的探索性结果，不声称验证原方案。",
+      "target_module": "RESEARCH"
+    },
+    {
+      "category": "experiment_support",
+      "severity": "minor",
+      "description": "Experiments 声称指标包括策略收益与收敛步，但 Results 未报告策略收益；表2出现收敛步 35 但未定义收敛判据、阈值或计算窗口，指标不可复核。",
+      "required_action": "补充策略收益结果，或从指标列表中删除；定义收敛步的判据（阈值、窗口、终止条件）并据此标注表2，若无法定义则删除收敛步数值。",
+      "target_module": "RESEARCH"
+    },
+    {
+      "category": "figure_inconsistency",
+      "severity": "minor",
+      "description": "摘要称表2给出部分逐种子bias、RMSE与收敛步，但正文只列DQL seed0的bias/RMSE/收敛步及个别seed99的bias，未说明这些示例是否代表表2全部“部分”内容，也未列基线对应字段，示例与表2完整内容无法对应。",
+      "required_action": "在表2中完整列出所有已提供的逐种子字段（至少方法、种子、噪声档、bias、RMSE、收敛步），正文只引用表中可见值；若材料仅提供部分字段，在表2表注明确“仅包含以下字段及种子”，不得用“例如”替代覆盖范围说明。",
+      "target_module": "WRITING"
+    },
+    {
+      "category": "citation_error",
+      "severity": "minor",
+      "description": "稿件无外部文献引用且无参考文献列表；材料说明未提供外部文献来源，但正文仅反复写“来源未提供”，未以规范声明说明本文不引用外部文献，引用政策不清晰。",
+      "required_action": "在Introduction或文末明确声明“未提供外部文献来源，本文不引用外部文献”，并保留内部材料Artifact ID表；若后续补充文献，须逐条核验，不得编造作者、DOI、URL或期刊名。",
+      "target_module": "WRITING"
+    },
+    {
+      "category": "paper_structure",
+      "severity": "minor",
+      "description": "结构缺少独立的Conclusion章节，Discussion与Limitations混合，结论仅以“仅作初步证据”等短语出现，未形成与已报告聚合结果和未检验假设相对应的明确结论。",
+      "required_action": "增加简短Conclusion或在Discussion末尾给出明确结论，限定于已报告的聚合RMSE观察，并逐条对应H1-H3的已检验/未检验状态，不引入新结果。",
+      "target_module": "WRITING"
+    }
+  ],
+  "revision_round": 1
+}

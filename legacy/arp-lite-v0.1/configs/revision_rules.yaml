@@ -1,0 +1,37 @@
+# 审稿问题 -> 目标模块 的路由表（教师维护，Agent 只能建议）
+# 规则校验失败时 RevisionTask 会被拒绝，不会进入执行。
+rules:
+  - issue_category: idea_novelty
+    target_module: IDEA
+  - issue_category: idea_scope
+    target_module: IDEA
+  - issue_category: related_work
+    target_module: IDEA
+  - issue_category: related_work
+    target_module: RESEARCH
+  - issue_category: method_error
+    target_module: RESEARCH
+  - issue_category: algorithm_error
+    target_module: RESEARCH
+  - issue_category: missing_baseline
+    target_module: RESEARCH
+  - issue_category: experiment_support
+    target_module: RESEARCH
+  - issue_category: paper_structure
+    target_module: WRITING
+  - issue_category: figure_inconsistency
+    target_module: WRITING
+  - issue_category: citation_error
+    target_module: WRITING
+  - issue_category: reviewer_conflict
+    target_module: REVIEW
+
+# 默认路由（category 未命中时使用；None 表示必须人工仲裁）
+default_target: null
+
+# 严重程度 -> 优先级
+priority_by_severity:
+  info: low
+  warning: medium
+  major: high
+  critical: high

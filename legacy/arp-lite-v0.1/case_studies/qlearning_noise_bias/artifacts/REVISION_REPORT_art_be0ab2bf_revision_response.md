@@ -1,0 +1,3 @@
+{
+  "revision_response_markdown": "1. 针对B口径：Method已补B=Q̂−Q*为全动作有符号偏差，并给出C_all=mean(B)、C_max=B(argmax Q̂)、C_greedy=B(贪心动作)；D统一为B_Q−B_DQ（基线减候选）。因材料未提供C_all/C_max/C_greedy分列数值，Results将H1、H3标为null，仅保留RMSE描述；表1仍报告bias及bias差，未据此重报H1。\n2. 针对Double Q规则：Method已补更新式Q_i(a)←Q_i(a)+α[r+γQ_other(argmax_a Q_i(a))−Q_i(a)]，明确以0.5概率更新Q1否则Q2、目标使用另一张Q表、动作按(argmax(Q1+Q2)/2)选择，并与Q-learning更新并列；bandit取γ=0后退化式亦给出。\n3. 针对符号矛盾：Method明确D为基线减候选、D>0表示Double Q偏差更低；同时注明表1“bias差”为候选减基线，与D符号相反，报告时分开。未重算或重述H1方向结论，H1/H3标null，H2仅描述性报告。"
+}

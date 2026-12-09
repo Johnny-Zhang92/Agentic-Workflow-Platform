@@ -1,0 +1,16 @@
+services:
+  arp-lite:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: arp-lite:0.1.0
+    env_file:
+      - .env
+    environment:
+      ARP_REPO_ROOT: /app
+    volumes:
+      - ./data:/app/data
+    working_dir: /app
+    entrypoint: ["arp-lite"]
+    command: ["doctor"]
+    # CLI 型平台：不常驻服务，按需 `docker compose run --rm arp-lite pipeline ...`

@@ -1,0 +1,102 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 222 20% 6%;
+    --foreground: 210 20% 92%;
+    --card: 222 18% 9%;
+    --card-foreground: 210 20% 92%;
+    --primary: 243 90% 67%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 220 14% 14%;
+    --secondary-foreground: 210 20% 92%;
+    --muted: 220 14% 13%;
+    --muted-foreground: 218 11% 58%;
+    --accent: 243 40% 20%;
+    --accent-foreground: 243 90% 78%;
+    --destructive: 0 72% 55%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 220 13% 18%;
+    --input: 220 13% 20%;
+    --ring: 243 90% 67%;
+    --radius: 0.55rem;
+  }
+
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-size: 13px;
+  }
+  ::-webkit-scrollbar {
+    width: 9px;
+    height: 9px;
+  }
+  ::-webkit-scrollbar-thumb {
+    @apply rounded-full bg-border;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+}
+
+@layer components {
+  .mono {
+    font-family: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace;
+  }
+  .prose-arp {
+    @apply text-[13px] leading-7 text-foreground/90;
+  }
+  .prose-arp h1 {
+    @apply mb-3 mt-6 text-lg font-semibold tracking-tight text-foreground;
+  }
+  .prose-arp h2 {
+    @apply mb-2 mt-6 border-b border-border pb-1.5 text-sm font-semibold text-foreground;
+  }
+  .prose-arp h3 {
+    @apply mb-2 mt-4 text-[13px] font-semibold text-foreground;
+  }
+  .prose-arp p {
+    @apply my-2;
+  }
+  .prose-arp ul,
+  .prose-arp ol {
+    @apply my-2 list-outside space-y-1 pl-5;
+  }
+  .prose-arp ul {
+    @apply list-disc;
+  }
+  .prose-arp ol {
+    @apply list-decimal;
+  }
+  .prose-arp code {
+    @apply rounded bg-secondary px-1.5 py-0.5 mono text-[12px] text-emerald-300;
+  }
+  .prose-arp pre {
+    @apply my-3 overflow-auto rounded-lg border border-border bg-[#0a0c10] p-4 mono text-[12px] leading-6 text-slate-200;
+  }
+  .prose-arp pre code {
+    @apply bg-transparent p-0 text-slate-200;
+  }
+  .prose-arp table {
+    @apply my-3 w-full border-collapse text-[12.5px];
+  }
+  .prose-arp th {
+    @apply border-b border-border bg-secondary px-2.5 py-1.5 text-left font-medium text-foreground;
+  }
+  .prose-arp td {
+    @apply border-b border-border/60 px-2.5 py-1.5 align-top;
+  }
+  .prose-arp blockquote {
+    @apply my-3 border-l-2 border-primary/50 pl-3 text-muted-foreground;
+  }
+  .prose-arp a {
+    @apply text-primary underline-offset-2 hover:underline;
+  }
+  .prose-arp hr {
+    @apply my-5 border-border;
+  }
+}

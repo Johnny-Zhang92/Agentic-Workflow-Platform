@@ -1,0 +1,18 @@
+team: B
+module_id: RESEARCH
+name: Research Execution
+version: 0.1.0
+contract_version: "0.1"
+description: 研究方案设计、算法实现与 Benchmark 实验执行
+capabilities:
+  - research_planning
+  - method_design
+  - experiment_execution
+required_workflow_patterns:
+  - Sequential    # 方案 -> 方法 -> 算法 -> 实验
+  - Conditional   # 结果不达标时回到方法设计
+deliverables:
+  - RESEARCH_PACKAGE
+  - METHOD
+  - EXPERIMENT_CONFIG
+  - RESULT_TABLE

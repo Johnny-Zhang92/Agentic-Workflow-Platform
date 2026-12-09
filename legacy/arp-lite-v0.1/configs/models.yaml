@@ -1,0 +1,44 @@
+# 模型配置。
+# 当前基线是 OpenCode Go 订阅端点：https://opencode.ai/inference/go/v1
+# 注意：Go 订阅与 Zen 按量计费是两个不同端点，用 Zen 的 /zen/v1 会返回 402。
+# 只使用 DeepSeek Flash 系列（deepseek-v4.1-flash）。
+#
+# 该模型是推理模型：reasoning_content 会消耗输出预算，max_output_tokens 太小
+# 会导致正文被截断、JSON 不闭合。这里统一给足预算。
+
+models:
+  default:
+    provider: openai-compatible
+    model: deepseek-v4.1-flash
+    base_url: https://opencode.ai/inference/go/v1
+    api_key_env: MODEL_API_KEY
+    user_agent: arp-lite/0.1
+    temperature: 0.2
+    timeout_seconds: 300
+    max_output_tokens: 8192
+
+  writer:
+    provider: openai-compatible
+    model: deepseek-v4.1-flash
+    base_url: https://opencode.ai/inference/go/v1
+    api_key_env: MODEL_API_KEY
+    user_agent: arp-lite/0.1
+    temperature: 0.4
+    timeout_seconds: 300
+    max_output_tokens: 8192
+
+  reviewer:
+    provider: openai-compatible
+    model: deepseek-v4.1-flash
+    base_url: https://opencode.ai/inference/go/v1
+    api_key_env: MODEL_API_KEY
+    user_agent: arp-lite/0.1
+    temperature: 0.1
+    timeout_seconds: 300
+    max_output_tokens: 6144
+
+  # 离线开发与测试用：不产生任何网络请求
+  mock:
+    provider: mock
+    model: mock-echo
+    temperature: 0.0

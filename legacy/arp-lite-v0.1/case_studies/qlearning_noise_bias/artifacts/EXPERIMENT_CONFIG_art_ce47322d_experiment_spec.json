@@ -1,0 +1,301 @@
+{
+  "plan": {
+    "hypothesis": "主口径C_all下D在2.0档大于0.5档；H2配对RMSE不系统性变差；H3三口径方向一致",
+    "benchmark_id": "q_learning_maximization_bias",
+    "algorithm_id": "double_q_learning",
+    "baseline_algorithm_id": "q_learning",
+    "config": {
+      "num_actions": 8,
+      "reward_noise_std": 0.5,
+      "num_steps": 6000,
+      "alpha": 0.1,
+      "epsilon": 0.1
+    },
+    "noise_levels": [
+      0.5,
+      2.0
+    ],
+    "seeds": [
+      0,
+      1,
+      2,
+      99
+    ],
+    "metrics": [
+      "B=Qhat-Q*有符号全动作偏差",
+      "C_all=mean(B); C_max=B(argmax Qhat); C_greedy=B(贪心动作)",
+      "D=B_Q-B_DQ；表差同用基线减候选；D>0=Double Q偏差更低",
+      "RMSE=sqrt(mean((Qhat-Q*)^2))及配对差",
+      "DQ更新:随机侧目标r+γQ_other(argmax Q_this)，bandit取γ=0；选动作用(Q1+Q2)/2"
+    ],
+    "rationale": "预定义B/C；统一D符号；补全DQ更新与策略；两噪声三seed仅初步趋势"
+  },
+  "executed": {
+    "base_config": {
+      "num_actions": 8,
+      "num_steps": 6000,
+      "alpha": 0.1,
+      "epsilon": 0.1
+    },
+    "noise_levels": [
+      0.5,
+      2.0
+    ],
+    "seeds": [
+      0,
+      1,
+      2,
+      99
+    ],
+    "algorithms": [
+      "double_q_learning",
+      "q_learning"
+    ]
+  },
+  "runs": [
+    {
+      "algorithm": "double_q_learning",
+      "noise": 0.5,
+      "aggregate": {
+        "seed_count": 4,
+        "overestimation_bias_mean": 0.000738,
+        "overestimation_bias_std": 0.051787,
+        "q_rmse_mean": 0.097888,
+        "q_rmse_std": 0.027999,
+        "policy_return_mean": 0.69978,
+        "policy_return_std": 0.133154,
+        "optimal_action_rate_mean": 0.682333,
+        "optimal_action_rate_std": 0.307089,
+        "convergence_step_mean": 37.25,
+        "convergence_step_std": 8.437269
+      },
+      "per_seed": [
+        {
+          "seed": 0,
+          "overestimation_bias": -0.02691,
+          "q_rmse": 0.07283,
+          "policy_return": 0.688844,
+          "optimal_value": 0.688844,
+          "optimal_action_rate": 0.824,
+          "convergence_step": 35
+        },
+        {
+          "seed": 1,
+          "overestimation_bias": -0.014449,
+          "q_rmse": 0.086945,
+          "policy_return": 0.694867,
+          "optimal_value": 0.694867,
+          "optimal_action_rate": 0.835333,
+          "convergence_step": 28
+        },
+        {
+          "seed": 2,
+          "overestimation_bias": -0.044233,
+          "q_rmse": 0.145385,
+          "policy_return": 0.895655,
+          "optimal_value": 0.912069,
+          "optimal_action_rate": 0.154,
+          "convergence_step": 51
+        },
+        {
+          "seed": 99,
+          "overestimation_bias": 0.088546,
+          "q_rmse": 0.086394,
+          "policy_return": 0.519755,
+          "optimal_value": 0.519755,
+          "optimal_action_rate": 0.916,
+          "convergence_step": 35
+        }
+      ],
+      "artifacts": [
+        "art_f2e70c18",
+        "art_a43f0703",
+        "art_0b766862",
+        "art_cdb5abfb"
+      ]
+    },
+    {
+      "algorithm": "double_q_learning",
+      "noise": 2.0,
+      "aggregate": {
+        "seed_count": 4,
+        "overestimation_bias_mean": 0.002848,
+        "overestimation_bias_std": 0.207629,
+        "q_rmse_mean": 0.425972,
+        "q_rmse_std": 0.15663,
+        "policy_return_mean": 0.69978,
+        "policy_return_std": 0.133154,
+        "optimal_action_rate_mean": 0.505417,
+        "optimal_action_rate_std": 0.223035,
+        "convergence_step_mean": -1.0,
+        "convergence_step_std": 0.0
+      },
+      "per_seed": [
+        {
+          "seed": 0,
+          "overestimation_bias": -0.107082,
+          "q_rmse": 0.309042,
+          "policy_return": 0.688844,
+          "optimal_value": 0.688844,
+          "optimal_action_rate": 0.565667,
+          "convergence_step": -1
+        },
+        {
+          "seed": 1,
+          "overestimation_bias": -0.055484,
+          "q_rmse": 0.412847,
+          "policy_return": 0.694867,
+          "optimal_value": 0.694867,
+          "optimal_action_rate": 0.358333,
+          "convergence_step": -1
+        },
+        {
+          "seed": 2,
+          "overestimation_bias": -0.180226,
+          "q_rmse": 0.685716,
+          "policy_return": 0.895655,
+          "optimal_value": 0.912069,
+          "optimal_action_rate": 0.257333,
+          "convergence_step": -1
+        },
+        {
+          "seed": 99,
+          "overestimation_bias": 0.354182,
+          "q_rmse": 0.296282,
+          "policy_return": 0.519755,
+          "optimal_value": 0.519755,
+          "optimal_action_rate": 0.840333,
+          "convergence_step": -1
+        }
+      ],
+      "artifacts": [
+        "art_7d9e21fb",
+        "art_8db0c522",
+        "art_2c5a9481",
+        "art_6524b5d9"
+      ]
+    },
+    {
+      "algorithm": "q_learning",
+      "noise": 0.5,
+      "aggregate": {
+        "seed_count": 4,
+        "overestimation_bias_mean": -0.08831,
+        "overestimation_bias_std": 0.047758,
+        "q_rmse_mean": 0.123334,
+        "q_rmse_std": 0.021112,
+        "policy_return_mean": 0.674529,
+        "policy_return_std": 0.150008,
+        "optimal_action_rate_mean": 0.6785,
+        "optimal_action_rate_std": 0.11543,
+        "convergence_step_mean": 36.75,
+        "convergence_step_std": 18.280796
+      },
+      "per_seed": [
+        {
+          "seed": 0,
+          "overestimation_bias": -0.13303,
+          "q_rmse": 0.131065,
+          "policy_return": 0.688844,
+          "optimal_value": 0.688844,
+          "optimal_action_rate": 0.752333,
+          "convergence_step": 68
+        },
+        {
+          "seed": 1,
+          "overestimation_bias": -0.127903,
+          "q_rmse": 0.145104,
+          "policy_return": 0.577447,
+          "optimal_value": 0.694867,
+          "optimal_action_rate": 0.770333,
+          "convergence_step": 23
+        },
+        {
+          "seed": 2,
+          "overestimation_bias": -0.077787,
+          "q_rmse": 0.128756,
+          "policy_return": 0.912069,
+          "optimal_value": 0.912069,
+          "optimal_action_rate": 0.482333,
+          "convergence_step": 31
+        },
+        {
+          "seed": 99,
+          "overestimation_bias": -0.01452,
+          "q_rmse": 0.08841,
+          "policy_return": 0.519755,
+          "optimal_value": 0.519755,
+          "optimal_action_rate": 0.709,
+          "convergence_step": 25
+        }
+      ],
+      "artifacts": [
+        "art_673de49e",
+        "art_829d87ea",
+        "art_d89e12c1",
+        "art_451721f2"
+      ]
+    },
+    {
+      "algorithm": "q_learning",
+      "noise": 2.0,
+      "aggregate": {
+        "seed_count": 4,
+        "overestimation_bias_mean": -0.251997,
+        "overestimation_bias_std": 0.178212,
+        "q_rmse_mean": 0.631706,
+        "q_rmse_std": 0.09589,
+        "policy_return_mean": 0.507955,
+        "policy_return_std": 0.317764,
+        "optimal_action_rate_mean": 0.360833,
+        "optimal_action_rate_std": 0.179329,
+        "convergence_step_mean": -1.0,
+        "convergence_step_std": 0.0
+      },
+      "per_seed": [
+        {
+          "seed": 0,
+          "overestimation_bias": -0.12336,
+          "q_rmse": 0.582411,
+          "policy_return": 0.022549,
+          "optimal_value": 0.688844,
+          "optimal_action_rate": 0.313333,
+          "convergence_step": -1
+        },
+        {
+          "seed": 1,
+          "overestimation_bias": -0.515414,
+          "q_rmse": 0.711217,
+          "policy_return": 0.577447,
+          "optimal_value": 0.694867,
+          "optimal_action_rate": 0.226667,
+          "convergence_step": -1
+        },
+        {
+          "seed": 2,
+          "overestimation_bias": -0.311134,
+          "q_rmse": 0.73401,
+          "policy_return": 0.912069,
+          "optimal_value": 0.912069,
+          "optimal_action_rate": 0.237333,
+          "convergence_step": -1
+        },
+        {
+          "seed": 99,
+          "overestimation_bias": -0.058079,
+          "q_rmse": 0.499187,
+          "policy_return": 0.519755,
+          "optimal_value": 0.519755,
+          "optimal_action_rate": 0.666,
+          "convergence_step": -1
+        }
+      ],
+      "artifacts": [
+        "art_0b0f497b",
+        "art_4e53b23b",
+        "art_d1d89cc7",
+        "art_cb9a4ffc"
+      ]
+    }
+  ]
+}

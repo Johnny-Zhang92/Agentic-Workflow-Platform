@@ -1,0 +1,152 @@
+{
+  "claims": [
+    {
+      "claim": "本稿比较 Q-learning 与 Double Q-learning 在 Gaussian bandit 上的初步表现。",
+      "evidence_artifact_id": null,
+      "status": "unverified",
+      "confidence": 0.1
+    },
+    {
+      "claim": "方法中定义全动作有符号偏差 B = Qhat - Q*，并给出 C_all、C_max、C_greedy 与差值 D 的口径。",
+      "evidence_artifact_id": null,
+      "status": "unverified",
+      "confidence": 0.1
+    },
+    {
+      "claim": "D 统一为基线减候选，D>0 表示 Double Q 偏差更低。",
+      "evidence_artifact_id": null,
+      "status": "unverified",
+      "confidence": 0.1
+    },
+    {
+      "claim": "实验固定 8 动作、6000 步、α=0.1、ε=0.1，噪声档为 0.5 与 2.0，seeds 为 0、1、2、99。",
+      "evidence_artifact_id": null,
+      "status": "unverified",
+      "confidence": 0.1
+    },
+    {
+      "claim": "结果表 1 中噪声 0.5 档候选 bias=0.000738、基线 bias=-0.08831、bias 差=0.089048、候选 RMSE=0.097888、基线 RMSE=0.123334。",
+      "evidence_artifact_id": null,
+      "status": "unverified",
+      "confidence": 0.1
+    },
+    {
+      "claim": "结果表 1 中噪声 2.0 档候选 bias=0.002848、基线 bias=-0.251997、bias 差=0.254845、候选 RMSE=0.425972、基线 RMSE=0.631706。",
+      "evidence_artifact_id": null,
+      "status": "unverified",
+      "confidence": 0.1
+    },
+    {
+      "claim": "结果表 2 的逐 seed RMSE 显示：0.5 档 4 个 seed 中 3 个候选 RMSE 低于基线，聚合差为 -0.025446；2.0 档 4 个 seed 均低于基线，聚合差为 -0.205734。",
+      "evidence_artifact_id": null,
+      "status": "unverified",
+      "confidence": 0.1
+    },
+    {
+      "claim": "H1 主口径 C_all 不能核对，标为 null。",
+      "evidence_artifact_id": null,
+      "status": "unverified",
+      "confidence": 0.1
+    },
+    {
+      "claim": "H2 仅作描述性报告，不做显著性推断。",
+      "evidence_artifact_id": null,
+      "status": "unverified",
+      "confidence": 0.1
+    },
+    {
+      "claim": "H3 因 C_all、C_max、C_greedy 三口径分列缺失不能核对，标为 null。",
+      "evidence_artifact_id": null,
+      "status": "unverified",
+      "confidence": 0.1
+    },
+    {
+      "claim": "材料未提供论文标题、作者、DOI、URL 或期刊名，来源记为“未提供来源”。",
+      "evidence_artifact_id": null,
+      "status": "unverified",
+      "confidence": 0.1
+    },
+    {
+      "claim": "未进行显著性检验，未新增实验或数据。",
+      "evidence_artifact_id": null,
+      "status": "unverified",
+      "confidence": 0.1
+    }
+  ],
+  "dropped": [
+    {
+      "claim": "本稿比较 Q-learning 与 Double Q-learning 在 Gaussian bandit 上的初步表现。",
+      "reason": "证据 ID 不在材料中"
+    },
+    {
+      "claim": "方法中定义全动作有符号偏差 B = Qhat - Q*，并给出 C_all、C_max、C_greedy 与差值 D 的口径。",
+      "reason": "证据 ID 不在材料中"
+    },
+    {
+      "claim": "D 统一为基线减候选，D>0 表示 Double Q 偏差更低。",
+      "reason": "证据 ID 不在材料中"
+    },
+    {
+      "claim": "实验固定 8 动作、6000 步、α=0.1、ε=0.1，噪声档为 0.5 与 2.0，seeds 为 0、1、2、99。",
+      "reason": "证据 ID 不在材料中"
+    },
+    {
+      "claim": "结果表 1 中噪声 0.5 档候选 bias=0.000738、基线 bias=-0.08831、bias 差=0.089048、候选 RMSE=0.097888、基线 RMSE=0.123334。",
+      "reason": "证据 ID 不在材料中"
+    },
+    {
+      "claim": "结果表 1 中噪声 2.0 档候选 bias=0.002848、基线 bias=-0.251997、bias 差=0.254845、候选 RMSE=0.425972、基线 RMSE=0.631706。",
+      "reason": "证据 ID 不在材料中"
+    },
+    {
+      "claim": "结果表 2 的逐 seed RMSE 显示：0.5 档 4 个 seed 中 3 个候选 RMSE 低于基线，聚合差为 -0.025446；2.0 档 4 个 seed 均低于基线，聚合差为 -0.205734。",
+      "reason": "证据 ID 不在材料中"
+    },
+    {
+      "claim": "H1 主口径 C_all 不能核对，标为 null。",
+      "reason": "证据 ID 不在材料中"
+    },
+    {
+      "claim": "H2 仅作描述性报告，不做显著性推断。",
+      "reason": "证据 ID 不在材料中"
+    },
+    {
+      "claim": "H3 因 C_all、C_max、C_greedy 三口径分列缺失不能核对，标为 null。",
+      "reason": "证据 ID 不在材料中"
+    },
+    {
+      "claim": "材料未提供论文标题、作者、DOI、URL 或期刊名，来源记为“未提供来源”。",
+      "reason": "证据 ID 不在材料中"
+    },
+    {
+      "claim": "未进行显著性检验，未新增实验或数据。",
+      "reason": "证据 ID 不在材料中"
+    }
+  ],
+  "numeric_warnings": [
+    "0.025446",
+    "0.205734"
+  ],
+  "allowed_artifacts": [
+    "art_9295fd72",
+    "art_bf422c9f",
+    "art_ce47322d",
+    "art_b4af5eed",
+    "art_f2e70c18",
+    "art_a43f0703",
+    "art_0b766862",
+    "art_cdb5abfb",
+    "art_7d9e21fb",
+    "art_8db0c522",
+    "art_2c5a9481",
+    "art_6524b5d9",
+    "art_673de49e",
+    "art_829d87ea",
+    "art_d89e12c1",
+    "art_451721f2",
+    "art_0b0f497b",
+    "art_4e53b23b",
+    "art_d1d89cc7",
+    "art_cb9a4ffc"
+  ]
+}

@@ -1,0 +1,85 @@
+一、统一案例：Q-learning 中的 Maximization Bias
+首选主案例
+ Q-learning Maximization Bias and Double Q-learning
+
+研究主题：
+在带有随机奖励噪声的离散决策环境中，Q-learning 的最大值估计是否产生系统性过估计？动作数量和噪声强度如何影响这种偏差？Double Q-learning 能在多大程度上缓解这一问题？
+
+这个案例有几个优势：
+- 不需要 GPU，纯 Python、CPU 即可。
+- 有明确的数学定义和理论 Ground Truth。
+- 可以快速运行多组随机种子实验。
+- 有经典研究文献可以检索和核查。
+- 可以人为构造错误的实验数据、论文结论和引用，测试 Review Agent。
+- 可以通过 Reject → Revision → Re-review 检验真正的多智能体协作。
+需要明确一个边界： 这个案例是用来验证自动化科研平台的科研能力和工程闭环，不是声称 Q-learning 的小型数学实验本身足以投稿 Nature 或 Science Robotics。后续平台还需要增加真正面向机器人科学问题的案例。
+二、案例必须拆成两层实验
+我不建议只做一个 Q-learning 训练实验。那样 Research Agent 容易变成简单的算法调用器，无法真正检验科研能力。
+
+建议采用两个相互关联的实验。
+实验 A：最大值估计偏差的数学验证
+设有 \(K\) 个动作，其真实价值均为 \(q\)，估计值为：
+\[
+\hat q_i=q+\epsilon_i,\quad
+\epsilon_i\sim\mathcal N(0,\sigma^2)
+\]
+
+研究：
+\[
+B(K,\sigma)=
+\mathbb E[\max_i\hat q_i]-q
+\]
+
+在独立同分布高斯误差条件下：
+\[
+B(K,\sigma)=
+\sigma K\int_{-\infty}^{+\infty}
+z\phi(z)\Phi(z)^{K-1}dz
+\]
+
+当 \(K=2\) 时：
+\[
+B(2,\sigma)=\frac{\sigma}{\sqrt{\pi}}
+\]
+
+这部分可以直接计算理论值，再与 Monte Carlo 结果比较。
+
+这是一项受控统计实验，Ground Truth 可以直接计算，不需要训练强化学习算法。
+实验 B：经典两阶段 MDP 中的 Q-learning 过估计
+
+
+
+
+
+
+
+
+slideshare.net
+
+
+采用 Sutton 和 Barto《Reinforcement Learning: An Introduction》第二版第 6.7 节的经典 Maximization Bias Example。
+andrew.cmu.edu+1
+
+
+环境设定：
+项目	定义
+初始状态	A
+A 的左动作	进入 B，奖励 0
+A 的右动作	直接终止，奖励 0
+B 的动作	K 个动作
+B 的奖励	\(\mathcal N(-0.1,\sigma^2)\)
+折扣因子	1.0
+学习率	0.1
+探索率	0.1
+训练轮数	300 Episodes
+
+真实最优策略非常明确：在 A 选择 Right，因为左侧路径的期望回报是 -0.1，右侧是 0。
+
+比较：
+- Q-learning；
+- Double Q-learning。
+Double Q-learning 的提出早于本案例很多年，2010 年的原始论文已经讨论了最大值估计的正偏差和双重估计方法。
+papers.neurips.cc+1
+
+
+这样实验 A 验证数学机制，实验 B 验证该机制如何影响实际强化学习决策。

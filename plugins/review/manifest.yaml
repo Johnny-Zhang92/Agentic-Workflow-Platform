@@ -1,0 +1,38 @@
+plugin_id: arp.review
+display_name: REVIEW Research Plugin
+version: 1.0.0
+plugin_api_version: "0.1"
+description: Multi-reviewer peer review with real revision routing
+entrypoint: plugins.review.plugin:ReviewPlugin
+
+capabilities:
+  - peer_review
+  - decision
+  - revision_routing
+
+permissions:
+  - model.invoke
+  - artifact.read
+  - artifact.write
+  - event.publish
+
+input_schema: core.contracts.PluginRequest
+output_schema: core.contracts.PluginResult
+
+timeouts:
+  default_seconds: 900
+
+ui_contributions:
+  workspace:
+    actions:
+      - id: resolve_review
+        label: 处理审稿意见
+  editor:
+    artifact_types:
+      - review_report
+      - review_decision
+    renderers:
+      - artifact_type: review_report
+        renderer: markdown
+      - artifact_type: review_decision
+        renderer: structured_document

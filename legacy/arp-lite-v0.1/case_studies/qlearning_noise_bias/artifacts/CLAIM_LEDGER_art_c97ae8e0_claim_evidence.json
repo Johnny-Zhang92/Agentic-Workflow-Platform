@@ -1,0 +1,149 @@
+{
+  "claims": [
+    {
+      "claim": "研究问题：在8臂tabular Gaussian bandit、真实Q值已知、num_steps=4000、alpha=0.1、epsilon=0.1下，比较Double Q-learning与Q-learning的偏差与Q值RMSE。",
+      "evidence_artifact_id": null,
+      "status": "unverified",
+      "confidence": 0.9
+    },
+    {
+      "claim": "假设H1：按预定义偏差口径，Double Q相对Q-learning的配对偏差抑制量在噪声2.0档大于0.5档；否则H1被反驳。",
+      "evidence_artifact_id": null,
+      "status": "unverified",
+      "confidence": 0.9
+    },
+    {
+      "claim": "假设H2：同环境同种子配对时，Double Q降低偏差不导致Q值RMSE系统性增大；若配对RMSE一致变差则H2被反驳。",
+      "evidence_artifact_id": null,
+      "status": "unverified",
+      "confidence": 0.9
+    },
+    {
+      "claim": "假设H3：全动作、max动作、贪心/被选动作三类偏差口径下算法比较方向一致；若反转则口径敏感性成立。",
+      "evidence_artifact_id": null,
+      "status": "unverified",
+      "confidence": 0.9
+    },
+    {
+      "claim": "来源、作者、DOI、URL、期刊未提供来源。",
+      "evidence_artifact_id": null,
+      "status": "unverified",
+      "confidence": 0.8
+    },
+    {
+      "claim": "环境：Gaussian bandit，Q*(a)由GaussianBandit用random.Random(seed)在[-1,1]上生成，实验全程不变；估计表初始化Q(0)=0，Double Q的两张表Q1(0)=Q2(0)=0。",
+      "evidence_artifact_id": null,
+      "status": "unverified",
+      "confidence": 0.9
+    },
+    {
+      "claim": "动作选择：epsilon-greedy，epsilon=0.1；Double Q用argmax_a (Q1(a)+Q2(a))/2选动作。",
+      "evidence_artifact_id": null,
+      "status": "unverified",
+      "confidence": 0.9
+    },
+    {
+      "claim": "更新：alpha=0.1；Q-learning为Q(a)←Q(a)+alpha[r-Q(a)]；Double Q以0.5概率更新Q1，否则更新Q2；bandit无自举，双估计器只体现两表独立更新。",
+      "evidence_artifact_id": null,
+      "status": "unverified",
+      "confidence": 0.9
+    },
+    {
+      "claim": "指标：bias=Qhat(â)-Q*(â)，â为贪心动作；RMSE=sqrt(mean_a(Qhat(a)-Q*_a)^2)，在第4000步计算；收敛步为RMSE首次进入0.15且此后不再超过0.225的步数，未收敛记-1。",
+      "evidence_artifact_id": null,
+      "status": "unverified",
+      "confidence": 0.9
+    },
+    {
+      "claim": "三类偏差口径按预定义：全动作偏差、max动作偏差、贪心/被选动作偏差；细化规则未提供。",
+      "evidence_artifact_id": null,
+      "status": "unverified",
+      "confidence": 0.9
+    },
+    {
+      "claim": "基础配置：num_actions=8，num_steps=4000，alpha=0.1，epsilon=0.1；噪声档[0.5,2.0]；随机种子[0,1,2]。",
+      "evidence_artifact_id": null,
+      "status": "unverified",
+      "confidence": 0.9
+    },
+    {
+      "claim": "候选算法double_q_learning，基线q_learning；两算法共用奖励序列、探索、初始化规则和种子。",
+      "evidence_artifact_id": null,
+      "status": "unverified",
+      "confidence": 0.9
+    }
+  ],
+  "dropped": [
+    {
+      "claim": "研究问题：在8臂tabular Gaussian bandit、真实Q值已知、num_steps=4000、alpha=0.1、epsilon=0.1下，比较Double Q-learning与Q-learning的偏差与Q值RMSE。",
+      "reason": "证据 ID 不在材料中"
+    },
+    {
+      "claim": "假设H1：按预定义偏差口径，Double Q相对Q-learning的配对偏差抑制量在噪声2.0档大于0.5档；否则H1被反驳。",
+      "reason": "证据 ID 不在材料中"
+    },
+    {
+      "claim": "假设H2：同环境同种子配对时，Double Q降低偏差不导致Q值RMSE系统性增大；若配对RMSE一致变差则H2被反驳。",
+      "reason": "证据 ID 不在材料中"
+    },
+    {
+      "claim": "假设H3：全动作、max动作、贪心/被选动作三类偏差口径下算法比较方向一致；若反转则口径敏感性成立。",
+      "reason": "证据 ID 不在材料中"
+    },
+    {
+      "claim": "来源、作者、DOI、URL、期刊未提供来源。",
+      "reason": "证据 ID 不在材料中"
+    },
+    {
+      "claim": "环境：Gaussian bandit，Q*(a)由GaussianBandit用random.Random(seed)在[-1,1]上生成，实验全程不变；估计表初始化Q(0)=0，Double Q的两张表Q1(0)=Q2(0)=0。",
+      "reason": "证据 ID 不在材料中"
+    },
+    {
+      "claim": "动作选择：epsilon-greedy，epsilon=0.1；Double Q用argmax_a (Q1(a)+Q2(a))/2选动作。",
+      "reason": "证据 ID 不在材料中"
+    },
+    {
+      "claim": "更新：alpha=0.1；Q-learning为Q(a)←Q(a)+alpha[r-Q(a)]；Double Q以0.5概率更新Q1，否则更新Q2；bandit无自举，双估计器只体现两表独立更新。",
+      "reason": "证据 ID 不在材料中"
+    },
+    {
+      "claim": "指标：bias=Qhat(â)-Q*(â)，â为贪心动作；RMSE=sqrt(mean_a(Qhat(a)-Q*_a)^2)，在第4000步计算；收敛步为RMSE首次进入0.15且此后不再超过0.225的步数，未收敛记-1。",
+      "reason": "证据 ID 不在材料中"
+    },
+    {
+      "claim": "三类偏差口径按预定义：全动作偏差、max动作偏差、贪心/被选动作偏差；细化规则未提供。",
+      "reason": "证据 ID 不在材料中"
+    },
+    {
+      "claim": "基础配置：num_actions=8，num_steps=4000，alpha=0.1，epsilon=0.1；噪声档[0.5,2.0]；随机种子[0,1,2]。",
+      "reason": "证据 ID 不在材料中"
+    },
+    {
+      "claim": "候选算法double_q_learning，基线q_learning；两算法共用奖励序列、探索、初始化规则和种子。",
+      "reason": "证据 ID 不在材料中"
+    }
+  ],
+  "numeric_warnings": [],
+  "allowed_artifacts": [
+    "art_6bff0130",
+    "art_17e4f74f",
+    "art_fd883fe7",
+    "art_20bc4b3f",
+    "art_268dabd4",
+    "art_66d613e0",
+    "art_93b914c8",
+    "art_48fc2d93",
+    "art_e92cebde",
+    "art_3f08ad24",
+    "art_353a2d79",
+    "art_cd29c2fa",
+    "art_d5628dc4",
+    "art_3aee31c2",
+    "art_9ec45f1f",
+    "art_92351d09",
+    "art_14a52fce",
+    "art_49858244",
+    "art_1ea23e22",
+    "art_f993beec"
+  ]
+}

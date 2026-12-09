@@ -1,0 +1,17 @@
+team: C
+module_id: WRITING
+name: Scientific Writing
+version: 0.1.0
+contract_version: "0.1"
+description: 从科研材料生成结构化论文，并维护 Claim-Evidence 关系
+capabilities:
+  - outline
+  - drafting
+  - figure_caption
+  - citation_check
+required_workflow_patterns:
+  - Sequential    # 大纲 -> 章节 -> 引用核对
+  - Handoff       # 图表问题移交 RESEARCH
+deliverables:
+  - MANUSCRIPT
+  - FIGURE

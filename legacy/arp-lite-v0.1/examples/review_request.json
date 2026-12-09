@@ -1,0 +1,7 @@
+{
+    "task_description":  "对稿件进行多审稿人评审",
+    "parameters":  {
+                       "force_decision":  "major_revision"
+                   },
+    "revision_round":  0
+}

@@ -1,0 +1,64 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: arp
+      POSTGRES_PASSWORD: arp
+      POSTGRES_DB: arp
+    volumes:
+      - arp_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U arp -d arp"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  runner:
+    build:
+      context: ..
+      dockerfile: deployment/Dockerfile.runner
+    environment:
+      EXPERIMENT_ROOT: /data/experiments
+      RUNNER_ROOT: /app
+    volumes:
+      - arp_data:/data
+    restart: unless-stopped
+
+  api:
+    build:
+      context: ..
+      dockerfile: deployment/Dockerfile.api
+    environment:
+      DATABASE_URL: postgresql+psycopg://arp:arp@postgres:5432/arp
+      RUNNER_URL: http://runner:8100
+      ARTIFACT_ROOT: /data/artifacts
+      EXPERIMENT_ROOT: /data/experiments
+      ARP_HOME: /app
+      ARP_LLM_MODE: ${ARP_LLM_MODE:-mock}
+      MODEL_BASE_URL: ${MODEL_BASE_URL:-}
+      MODEL_API_KEY: ${MODEL_API_KEY:-}
+      MODEL_NAME: ${MODEL_NAME:-deepseek-v4.1-flash}
+      ARP_MAX_REVISIONS: ${ARP_MAX_REVISIONS:-2}
+    volumes:
+      - arp_data:/data
+    depends_on:
+      postgres:
+        condition: service_healthy
+      runner:
+        condition: service_started
+    ports:
+      - "127.0.0.1:8001:8000"
+    restart: unless-stopped
+
+  web:
+    build:
+      context: ../apps/web
+    depends_on:
+      - api
+    ports:
+      - "127.0.0.1:8000:80"
+    restart: unless-stopped
+
+volumes:
+  arp_pgdata:
+  arp_data:

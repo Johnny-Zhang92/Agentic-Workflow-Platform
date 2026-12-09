@@ -1,0 +1,8 @@
+{
+    "task_description":  "评估“Double Q-learning 在稀疏奖励下的过估计抑制”这一研究 Idea",
+    "parameters":  {
+                       "background":  "tabular bandit",
+                       "idea":  "Double Q-learning 抑制过估计"
+                   },
+    "revision_round":  0
+}

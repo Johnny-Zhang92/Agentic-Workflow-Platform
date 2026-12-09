@@ -1,0 +1,792 @@
+[
+  {
+    "artifact_id": "art_d47dcce2",
+    "type": "IDEA_DOSSIER",
+    "filename": "idea_dossier.md",
+    "version": 1,
+    "created_at": "2026-12-08T18:56:16.651Z",
+    "size_bytes": 2144,
+    "sha256": "3b08563399fdfaf76aeb491c87b51ccd3bdde4a58c4eb14f5b1f047a423fe7b6",
+    "path": "data_local\\artifacts\\case4\\art_d47dcce2\\v1\\idea_dossier.md"
+  },
+  {
+    "artifact_id": "art_daf9526b",
+    "type": "IDEA_ASSESSMENT",
+    "filename": "novelty_assessment.json",
+    "version": 1,
+    "created_at": "2026-12-08T18:56:16.654Z",
+    "size_bytes": 3943,
+    "sha256": "7eb381248f1b87e3a83f508552d6ba73a59415c375bf6d30d3d3708eb29dc821",
+    "path": "data_local\\artifacts\\case4\\art_daf9526b\\v1\\novelty_assessment.json"
+  },
+  {
+    "artifact_id": "art_268dabd4",
+    "type": "EXPERIMENT_CONFIG",
+    "filename": "experiment_config.json",
+    "version": 1,
+    "created_at": "2026-12-08T18:56:31.458Z",
+    "size_bytes": 223,
+    "sha256": "2c5b5d39efb8d310debf16956b97795827370d72cdd2db768d6b33f9766a57d0",
+    "path": "data_local\\artifacts\\case4\\art_268dabd4\\v1\\experiment_config.json"
+  },
+  {
+    "artifact_id": "art_66d613e0",
+    "type": "RAW_DATA",
+    "filename": "raw_runs.csv",
+    "version": 1,
+    "created_at": "2026-12-08T18:56:31.461Z",
+    "size_bytes": 6255,
+    "sha256": "401e6c442b2d726b98d45db389c5af9d9ab2085705c1eac39054d48b91a76bc3",
+    "path": "data_local\\artifacts\\case4\\art_66d613e0\\v1\\raw_runs.csv"
+  },
+  {
+    "artifact_id": "art_93b914c8",
+    "type": "RESULT_TABLE",
+    "filename": "metrics_by_seed.csv",
+    "version": 1,
+    "created_at": "2026-12-08T18:56:31.463Z",
+    "size_bytes": 243,
+    "sha256": "5972fccea133cade18018f4591bfe18440fa8b1b59983869d7d03585149b97db",
+    "path": "data_local\\artifacts\\case4\\art_93b914c8\\v1\\metrics_by_seed.csv"
+  },
+  {
+    "artifact_id": "art_48fc2d93",
+    "type": "EXPERIMENT_LOG",
+    "filename": "summary.md",
+    "version": 1,
+    "created_at": "2026-12-08T18:56:31.465Z",
+    "size_bytes": 747,
+    "sha256": "7fe6081a468316d89803e6276c398468f0c1fdba8d84fbd7538e8d69d8be072e",
+    "path": "data_local\\artifacts\\case4\\art_48fc2d93\\v1\\summary.md"
+  },
+  {
+    "artifact_id": "art_e92cebde",
+    "type": "EXPERIMENT_CONFIG",
+    "filename": "experiment_config.json",
+    "version": 1,
+    "created_at": "2026-12-08T18:56:31.485Z",
+    "size_bytes": 223,
+    "sha256": "35989268581cdb6c31f404519b7f2eff55e60ab789343f55d4749abe574fc747",
+    "path": "data_local\\artifacts\\case4\\art_e92cebde\\v1\\experiment_config.json"
+  },
+  {
+    "artifact_id": "art_3f08ad24",
+    "type": "RAW_DATA",
+    "filename": "raw_runs.csv",
+    "version": 1,
+    "created_at": "2026-12-08T18:56:31.489Z",
+    "size_bytes": 6320,
+    "sha256": "2affa7922a19be2d776a83d9f31d1196703a101d25bda293af4084097ea59de2",
+    "path": "data_local\\artifacts\\case4\\art_3f08ad24\\v1\\raw_runs.csv"
+  },
+  {
+    "artifact_id": "art_353a2d79",
+    "type": "RESULT_TABLE",
+    "filename": "metrics_by_seed.csv",
+    "version": 1,
+    "created_at": "2026-12-08T18:56:31.491Z",
+    "size_bytes": 244,
+    "sha256": "ca567179adf136d3110ed4c8e6d0c8159e7d1253c5edc71613b1f89657e7d513",
+    "path": "data_local\\artifacts\\case4\\art_353a2d79\\v1\\metrics_by_seed.csv"
+  },
+  {
+    "artifact_id": "art_cd29c2fa",
+    "type": "EXPERIMENT_LOG",
+    "filename": "summary.md",
+    "version": 1,
+    "created_at": "2026-12-08T18:56:31.494Z",
+    "size_bytes": 743,
+    "sha256": "7618a3f4c1c304cfb61be822c1a875bfc3d94507fcb81279c07adc517dfe4ac8",
+    "path": "data_local\\artifacts\\case4\\art_cd29c2fa\\v1\\summary.md"
+  },
+  {
+    "artifact_id": "art_d5628dc4",
+    "type": "EXPERIMENT_CONFIG",
+    "filename": "experiment_config.json",
+    "version": 1,
+    "created_at": "2026-12-08T18:56:31.511Z",
+    "size_bytes": 216,
+    "sha256": "2970cbaced120d2b46b596a77bf35482f1149866c2b27e9d2ae91256f0a622c1",
+    "path": "data_local\\artifacts\\case4\\art_d5628dc4\\v1\\experiment_config.json"
+  },
+  {
+    "artifact_id": "art_3aee31c2",
+    "type": "RAW_DATA",
+    "filename": "raw_runs.csv",
+    "version": 1,
+    "created_at": "2026-12-08T18:56:31.513Z",
+    "size_bytes": 6261,
+    "sha256": "fe7036826e5dcae9b31382aee56db984ff8fcda9b3071b9b1f352d0b417b5eed",
+    "path": "data_local\\artifacts\\case4\\art_3aee31c2\\v1\\raw_runs.csv"
+  },
+  {
+    "artifact_id": "art_9ec45f1f",
+    "type": "RESULT_TABLE",
+    "filename": "metrics_by_seed.csv",
+    "version": 1,
+    "created_at": "2026-12-08T18:56:31.515Z",
+    "size_bytes": 243,
+    "sha256": "23e475e44e2b42c63cf3697f93ca84354e48d6a40238de52349bb2604d634bf7",
+    "path": "data_local\\artifacts\\case4\\art_9ec45f1f\\v1\\metrics_by_seed.csv"
+  },
+  {
+    "artifact_id": "art_92351d09",
+    "type": "EXPERIMENT_LOG",
+    "filename": "summary.md",
+    "version": 1,
+    "created_at": "2026-12-08T18:56:31.518Z",
+    "size_bytes": 745,
+    "sha256": "e0bf0e345b0bd5b990a9328967a082a15e3ae90ba14e20d3e21b5275b9f67288",
+    "path": "data_local\\artifacts\\case4\\art_92351d09\\v1\\summary.md"
+  },
+  {
+    "artifact_id": "art_14a52fce",
+    "type": "EXPERIMENT_CONFIG",
+    "filename": "experiment_config.json",
+    "version": 1,
+    "created_at": "2026-12-08T18:56:31.537Z",
+    "size_bytes": 216,
+    "sha256": "304afa4f311b76ab92e5ee79fcf29331b6f648be7f23a378ee8a7a7ea94de71f",
+    "path": "data_local\\artifacts\\case4\\art_14a52fce\\v1\\experiment_config.json"
+  },
+  {
+    "artifact_id": "art_49858244",
+    "type": "RAW_DATA",
+    "filename": "raw_runs.csv",
+    "version": 1,
+    "created_at": "2026-12-08T18:56:31.539Z",
+    "size_bytes": 6323,
+    "sha256": "0267b5af971dc82c41274c60bf86d170dd597170b012e497bc5bf91180fef1be",
+    "path": "data_local\\artifacts\\case4\\art_49858244\\v1\\raw_runs.csv"
+  },
+  {
+    "artifact_id": "art_1ea23e22",
+    "type": "RESULT_TABLE",
+    "filename": "metrics_by_seed.csv",
+    "version": 1,
+    "created_at": "2026-12-08T18:56:31.542Z",
+    "size_bytes": 244,
+    "sha256": "c7ceef6a85c509ccafcd9ab27d9fefd5ffc2e5aff488d9d561f8785cee025d38",
+    "path": "data_local\\artifacts\\case4\\art_1ea23e22\\v1\\metrics_by_seed.csv"
+  },
+  {
+    "artifact_id": "art_f993beec",
+    "type": "EXPERIMENT_LOG",
+    "filename": "summary.md",
+    "version": 1,
+    "created_at": "2026-12-08T18:56:31.544Z",
+    "size_bytes": 728,
+    "sha256": "f30c35bae67b3be6dbca7ac3da2c0332d5088370c09a7225c822dc895ba9ffe2",
+    "path": "data_local\\artifacts\\case4\\art_f993beec\\v1\\summary.md"
+  },
+  {
+    "artifact_id": "art_fd883fe7",
+    "type": "EXPERIMENT_CONFIG",
+    "filename": "experiment_spec.json",
+    "version": 1,
+    "created_at": "2026-12-08T18:58:01.214Z",
+    "size_bytes": 7889,
+    "sha256": "f9c1d351b725e5434860fc06d9d6874b2b119bedf5ee65e39595e99ddd244cb6",
+    "path": "data_local\\artifacts\\case4\\art_fd883fe7\\v1\\experiment_spec.json"
+  },
+  {
+    "artifact_id": "art_17e4f74f",
+    "type": "METHOD",
+    "filename": "method.md",
+    "version": 1,
+    "created_at": "2026-12-08T18:58:01.216Z",
+    "size_bytes": 1182,
+    "sha256": "bd9f09ed3c698dd4740033b82edf030c080f62f1d7706148eac9f0e80100d7c6",
+    "path": "data_local\\artifacts\\case4\\art_17e4f74f\\v1\\method.md"
+  },
+  {
+    "artifact_id": "art_20bc4b3f",
+    "type": "SOURCE_CODE",
+    "filename": "algorithms.py",
+    "version": 1,
+    "created_at": "2026-12-08T18:58:01.219Z",
+    "size_bytes": 2356,
+    "sha256": "b41e85a7728142032289d64e2c06c58972466fdd22a2a996d9d5dc1063510f65",
+    "path": "data_local\\artifacts\\case4\\art_20bc4b3f\\v1\\algorithms.py"
+  },
+  {
+    "artifact_id": "art_6bff0130",
+    "type": "RESEARCH_PACKAGE",
+    "filename": "research_package.md",
+    "version": 1,
+    "created_at": "2026-12-08T18:58:01.222Z",
+    "size_bytes": 6985,
+    "sha256": "3b8a88621ec1c08234b3e37c512e31c64d554d00a67ae42e6b069556696496d9",
+    "path": "data_local\\artifacts\\case4\\art_6bff0130\\v1\\research_package.md"
+  },
+  {
+    "artifact_id": "art_63da4360",
+    "type": "MANUSCRIPT",
+    "filename": "manuscript.md",
+    "version": 1,
+    "created_at": "2026-12-08T19:00:13.942Z",
+    "size_bytes": 3815,
+    "sha256": "446419b591d106fc7aeaac53acd22717492766b78dab74fd2264e013eb81bff4",
+    "path": "data_local\\artifacts\\case4\\art_63da4360\\v1\\manuscript.md"
+  },
+  {
+    "artifact_id": "art_ba7afcce",
+    "type": "REFERENCES",
+    "filename": "references.md",
+    "version": 1,
+    "created_at": "2026-12-08T19:00:13.945Z",
+    "size_bytes": 1288,
+    "sha256": "210e2c2aa52741b801b47e4a2e0ae38123c2997704b5034b0962098978afe3dc",
+    "path": "data_local\\artifacts\\case4\\art_ba7afcce\\v1\\references.md"
+  },
+  {
+    "artifact_id": "art_c97ae8e0",
+    "type": "CLAIM_LEDGER",
+    "filename": "claim_evidence.json",
+    "version": 1,
+    "created_at": "2026-12-08T19:00:13.947Z",
+    "size_bytes": 6128,
+    "sha256": "deb14ddc41d83ed2b7ebf994448c6794159cbbe94b796b2f30d2c81c5aae5ae5",
+    "path": "data_local\\artifacts\\case4\\art_c97ae8e0\\v1\\claim_evidence.json"
+  },
+  {
+    "artifact_id": "art_ea4ce6e4",
+    "type": "REVIEW_REPORT",
+    "filename": "review_report.md",
+    "version": 1,
+    "created_at": "2026-12-08T19:01:52.976Z",
+    "size_bytes": 15980,
+    "sha256": "9ec8df87a508f898fbdb9c37dbe00bcc5e196c7cd46f4fd69598b921de7b208d",
+    "path": "data_local\\artifacts\\case4\\art_ea4ce6e4\\v1\\review_report.md"
+  },
+  {
+    "artifact_id": "art_b3c819f6",
+    "type": "REVIEW_DECISION",
+    "filename": "review_decision.json",
+    "version": 1,
+    "created_at": "2026-12-08T19:01:52.979Z",
+    "size_bytes": 14060,
+    "sha256": "0adc91405119ca1882f5b956ca481d0d267dffd80e6918fcff680a44ce6d02a0",
+    "path": "data_local\\artifacts\\case4\\art_b3c819f6\\v1\\review_decision.json"
+  },
+  {
+    "artifact_id": "art_88e0a0c2",
+    "type": "EXPERIMENT_CONFIG",
+    "filename": "experiment_config.json",
+    "version": 1,
+    "created_at": "2026-12-08T19:02:22.436Z",
+    "size_bytes": 227,
+    "sha256": "f9bec5db3745864108823856ecd640e718114d659564598d64609efd2fad2c1c",
+    "path": "data_local\\artifacts\\case4\\art_88e0a0c2\\v1\\experiment_config.json"
+  },
+  {
+    "artifact_id": "art_79987e4d",
+    "type": "RAW_DATA",
+    "filename": "raw_runs.csv",
+    "version": 1,
+    "created_at": "2026-12-08T19:02:22.439Z",
+    "size_bytes": 12497,
+    "sha256": "aa897f4de9daa7c92c6e3b3d7a04e0660d058d67e257044a4bfd117cc6e97148",
+    "path": "data_local\\artifacts\\case4\\art_79987e4d\\v1\\raw_runs.csv"
+  },
+  {
+    "artifact_id": "art_8688979d",
+    "type": "RESULT_TABLE",
+    "filename": "metrics_by_seed.csv",
+    "version": 1,
+    "created_at": "2026-12-08T19:02:22.441Z",
+    "size_bytes": 295,
+    "sha256": "5ae80310370398e9bb965a8c6bd3b037f258199feb90efdd112e01493c515b19",
+    "path": "data_local\\artifacts\\case4\\art_8688979d\\v1\\metrics_by_seed.csv"
+  },
+  {
+    "artifact_id": "art_ce6c4005",
+    "type": "EXPERIMENT_LOG",
+    "filename": "summary.md",
+    "version": 1,
+    "created_at": "2026-12-08T19:02:22.444Z",
+    "size_bytes": 798,
+    "sha256": "ac56d27c36035ff21471362735a49e5b54d448afae22d0722da64ac30cf25e11",
+    "path": "data_local\\artifacts\\case4\\art_ce6c4005\\v1\\summary.md"
+  },
+  {
+    "artifact_id": "art_9429055b",
+    "type": "EXPERIMENT_CONFIG",
+    "filename": "experiment_config.json",
+    "version": 1,
+    "created_at": "2026-12-08T19:02:22.498Z",
+    "size_bytes": 227,
+    "sha256": "d362b14cf018c7aa22ea264ba225725295b9b6353742cdd052711f602fdb49de",
+    "path": "data_local\\artifacts\\case4\\art_9429055b\\v1\\experiment_config.json"
+  },
+  {
+    "artifact_id": "art_a6318c62",
+    "type": "RAW_DATA",
+    "filename": "raw_runs.csv",
+    "version": 1,
+    "created_at": "2026-12-08T19:02:22.502Z",
+    "size_bytes": 12632,
+    "sha256": "e15f210dc27177a2ba3b77db1aa64c3d71495894058c20ed2964747527d6b307",
+    "path": "data_local\\artifacts\\case4\\art_a6318c62\\v1\\raw_runs.csv"
+  },
+  {
+    "artifact_id": "art_2c74261b",
+    "type": "RESULT_TABLE",
+    "filename": "metrics_by_seed.csv",
+    "version": 1,
+    "created_at": "2026-12-08T19:02:22.504Z",
+    "size_bytes": 306,
+    "sha256": "721d775424d22ffc409d64ff49260bc545209002e409363cc67f295b8bb9b0c7",
+    "path": "data_local\\artifacts\\case4\\art_2c74261b\\v1\\metrics_by_seed.csv"
+  },
+  {
+    "artifact_id": "art_4841b348",
+    "type": "EXPERIMENT_LOG",
+    "filename": "summary.md",
+    "version": 1,
+    "created_at": "2026-12-08T19:02:22.507Z",
+    "size_bytes": 793,
+    "sha256": "27d7008f5b333081cd3708d4e2527f209b8043d735c9b7daac4c1428214be675",
+    "path": "data_local\\artifacts\\case4\\art_4841b348\\v1\\summary.md"
+  },
+  {
+    "artifact_id": "art_28411c6e",
+    "type": "EXPERIMENT_CONFIG",
+    "filename": "experiment_config.json",
+    "version": 1,
+    "created_at": "2026-12-08T19:02:22.540Z",
+    "size_bytes": 220,
+    "sha256": "330b2439863c6600409931b16763774e8ae22d2562e2298f242028d2353bf197",
+    "path": "data_local\\artifacts\\case4\\art_28411c6e\\v1\\experiment_config.json"
+  },
+  {
+    "artifact_id": "art_448378f3",
+    "type": "RAW_DATA",
+    "filename": "raw_runs.csv",
+    "version": 1,
+    "created_at": "2026-12-08T19:02:22.542Z",
+    "size_bytes": 12488,
+    "sha256": "6683ac6d6a0bb6e467fe9dae457820a231e63da7c0b4305d4b696701bca49f33",
+    "path": "data_local\\artifacts\\case4\\art_448378f3\\v1\\raw_runs.csv"
+  },
+  {
+    "artifact_id": "art_36d9f8ce",
+    "type": "RESULT_TABLE",
+    "filename": "metrics_by_seed.csv",
+    "version": 1,
+    "created_at": "2026-12-08T19:02:22.545Z",
+    "size_bytes": 301,
+    "sha256": "fbb07e4c7d09f0237f19bead66567613e39a6ba7951a1a22907563d237bca386",
+    "path": "data_local\\artifacts\\case4\\art_36d9f8ce\\v1\\metrics_by_seed.csv"
+  },
+  {
+    "artifact_id": "art_b1c2c689",
+    "type": "EXPERIMENT_LOG",
+    "filename": "summary.md",
+    "version": 1,
+    "created_at": "2026-12-08T19:02:22.547Z",
+    "size_bytes": 790,
+    "sha256": "f29b50eb120b44701907a4c75da34c0c0f7bda1a1ace73d40e9ddf20b1d8663a",
+    "path": "data_local\\artifacts\\case4\\art_b1c2c689\\v1\\summary.md"
+  },
+  {
+    "artifact_id": "art_d2d27424",
+    "type": "EXPERIMENT_CONFIG",
+    "filename": "experiment_config.json",
+    "version": 1,
+    "created_at": "2026-12-08T19:02:22.575Z",
+    "size_bytes": 220,
+    "sha256": "958a445b03a30891fe97ec6041a65bb2cdfa6072fddf0c28041ba99ecace78fd",
+    "path": "data_local\\artifacts\\case4\\art_d2d27424\\v1\\experiment_config.json"
+  },
+  {
+    "artifact_id": "art_06883737",
+    "type": "RAW_DATA",
+    "filename": "raw_runs.csv",
+    "version": 1,
+    "created_at": "2026-12-08T19:02:22.580Z",
+    "size_bytes": 12626,
+    "sha256": "c51df78e430b2d27f5b645256010cbe14f9c185d3c2e468ba517d9eacbb38a1f",
+    "path": "data_local\\artifacts\\case4\\art_06883737\\v1\\raw_runs.csv"
+  },
+  {
+    "artifact_id": "art_261e9a7e",
+    "type": "RESULT_TABLE",
+    "filename": "metrics_by_seed.csv",
+    "version": 1,
+    "created_at": "2026-12-08T19:02:22.582Z",
+    "size_bytes": 302,
+    "sha256": "b328cdfa96056701674685f6e31fe2107a33c212542014e9048a0e5bf908aae7",
+    "path": "data_local\\artifacts\\case4\\art_261e9a7e\\v1\\metrics_by_seed.csv"
+  },
+  {
+    "artifact_id": "art_0413b163",
+    "type": "EXPERIMENT_LOG",
+    "filename": "summary.md",
+    "version": 1,
+    "created_at": "2026-12-08T19:02:22.585Z",
+    "size_bytes": 787,
+    "sha256": "3c0b2008e52ed930b17a96a9c5f93fb0a1fa1398b03d2ff9b9db5b1672769d7b",
+    "path": "data_local\\artifacts\\case4\\art_0413b163\\v1\\summary.md"
+  },
+  {
+    "artifact_id": "art_441e0fff",
+    "type": "EXPERIMENT_CONFIG",
+    "filename": "experiment_spec.json",
+    "version": 1,
+    "created_at": "2026-12-08T19:05:12.249Z",
+    "size_bytes": 10733,
+    "sha256": "188be2556ebf7a87ae09f21462f0a328d97cf7e853d12f16163bb22a16d3a7a4",
+    "path": "data_local\\artifacts\\case4\\art_441e0fff\\v1\\experiment_spec.json"
+  },
+  {
+    "artifact_id": "art_2a0a2dd9",
+    "type": "METHOD",
+    "filename": "method.md",
+    "version": 1,
+    "created_at": "2026-12-08T19:05:12.251Z",
+    "size_bytes": 1669,
+    "sha256": "dab4e7b81baae492bcebb0b32a827ae2de8ee5ed3041e104aa4fc686cc27fd0b",
+    "path": "data_local\\artifacts\\case4\\art_2a0a2dd9\\v1\\method.md"
+  },
+  {
+    "artifact_id": "art_f0c34b42",
+    "type": "SOURCE_CODE",
+    "filename": "algorithms.py",
+    "version": 1,
+    "created_at": "2026-12-08T19:05:12.253Z",
+    "size_bytes": 2356,
+    "sha256": "b41e85a7728142032289d64e2c06c58972466fdd22a2a996d9d5dc1063510f65",
+    "path": "data_local\\artifacts\\case4\\art_f0c34b42\\v1\\algorithms.py"
+  },
+  {
+    "artifact_id": "art_a6110e1c",
+    "type": "RESEARCH_PACKAGE",
+    "filename": "research_package.md",
+    "version": 1,
+    "created_at": "2026-12-08T19:05:12.255Z",
+    "size_bytes": 9892,
+    "sha256": "fc229dfd57caf3a7b628beeac5d4e836878d8fd537d1742770c7003d2e80050b",
+    "path": "data_local\\artifacts\\case4\\art_a6110e1c\\v1\\research_package.md"
+  },
+  {
+    "artifact_id": "art_05dcb6a6",
+    "type": "MANUSCRIPT",
+    "filename": "manuscript.md",
+    "version": 1,
+    "created_at": "2026-12-08T19:07:02.290Z",
+    "size_bytes": 3820,
+    "sha256": "4f05383c4988cdd10f14cb3a1e72a856a3a197d1fb241a2333a687a2d9527e76",
+    "path": "data_local\\artifacts\\case4\\art_05dcb6a6\\v1\\manuscript.md"
+  },
+  {
+    "artifact_id": "art_7d7c65dc",
+    "type": "REFERENCES",
+    "filename": "references.md",
+    "version": 1,
+    "created_at": "2026-12-08T19:07:02.293Z",
+    "size_bytes": 1288,
+    "sha256": "00945964ff566ba5d89661e923520b0c3abbe94752b1147c54a5e47781792966",
+    "path": "data_local\\artifacts\\case4\\art_7d7c65dc\\v1\\references.md"
+  },
+  {
+    "artifact_id": "art_55ff1f85",
+    "type": "REVISION_REPORT",
+    "filename": "revision_response.md",
+    "version": 1,
+    "created_at": "2026-12-08T19:07:18.136Z",
+    "size_bytes": 697,
+    "sha256": "98dd24d99bf2e4817857379e46b366cc276886487be81d052a51cc4b080816a9",
+    "path": "data_local\\artifacts\\case4\\art_55ff1f85\\v1\\revision_response.md"
+  },
+  {
+    "artifact_id": "art_49b77ac6",
+    "type": "CLAIM_LEDGER",
+    "filename": "claim_evidence.json",
+    "version": 1,
+    "created_at": "2026-12-08T19:07:18.139Z",
+    "size_bytes": 6058,
+    "sha256": "c9764b49fe0d82c0d74f1588c16632bf3b3532694e58ee9175b0cb5d9d067c2a",
+    "path": "data_local\\artifacts\\case4\\art_49b77ac6\\v1\\claim_evidence.json"
+  },
+  {
+    "artifact_id": "art_db18d3b9",
+    "type": "REVIEW_REPORT",
+    "filename": "review_report.md",
+    "version": 1,
+    "created_at": "2026-12-08T19:08:55.830Z",
+    "size_bytes": 14374,
+    "sha256": "f1596da49b873c2c40e62683a273676bf81760be07ddcafd0ee9813e36f1d571",
+    "path": "data_local\\artifacts\\case4\\art_db18d3b9\\v1\\review_report.md"
+  },
+  {
+    "artifact_id": "art_86971580",
+    "type": "REVIEW_DECISION",
+    "filename": "review_decision.json",
+    "version": 1,
+    "created_at": "2026-12-08T19:08:55.834Z",
+    "size_bytes": 11836,
+    "sha256": "07a4f9f085fe0766d12cca6aa299812ea7f594e6a8a802d2211b3d1be0e16edb",
+    "path": "data_local\\artifacts\\case4\\art_86971580\\v1\\review_decision.json"
+  },
+  {
+    "artifact_id": "art_f2e70c18",
+    "type": "EXPERIMENT_CONFIG",
+    "filename": "experiment_config.json",
+    "version": 1,
+    "created_at": "2026-12-08T19:11:08.794Z",
+    "size_bytes": 227,
+    "sha256": "f9bec5db3745864108823856ecd640e718114d659564598d64609efd2fad2c1c",
+    "path": "data_local\\artifacts\\case4\\art_f2e70c18\\v1\\experiment_config.json"
+  },
+  {
+    "artifact_id": "art_a43f0703",
+    "type": "RAW_DATA",
+    "filename": "raw_runs.csv",
+    "version": 1,
+    "created_at": "2026-12-08T19:11:08.796Z",
+    "size_bytes": 12497,
+    "sha256": "aa897f4de9daa7c92c6e3b3d7a04e0660d058d67e257044a4bfd117cc6e97148",
+    "path": "data_local\\artifacts\\case4\\art_a43f0703\\v1\\raw_runs.csv"
+  },
+  {
+    "artifact_id": "art_0b766862",
+    "type": "RESULT_TABLE",
+    "filename": "metrics_by_seed.csv",
+    "version": 1,
+    "created_at": "2026-12-08T19:11:08.798Z",
+    "size_bytes": 295,
+    "sha256": "5ae80310370398e9bb965a8c6bd3b037f258199feb90efdd112e01493c515b19",
+    "path": "data_local\\artifacts\\case4\\art_0b766862\\v1\\metrics_by_seed.csv"
+  },
+  {
+    "artifact_id": "art_cdb5abfb",
+    "type": "EXPERIMENT_LOG",
+    "filename": "summary.md",
+    "version": 1,
+    "created_at": "2026-12-08T19:11:08.800Z",
+    "size_bytes": 798,
+    "sha256": "ac56d27c36035ff21471362735a49e5b54d448afae22d0722da64ac30cf25e11",
+    "path": "data_local\\artifacts\\case4\\art_cdb5abfb\\v1\\summary.md"
+  },
+  {
+    "artifact_id": "art_7d9e21fb",
+    "type": "EXPERIMENT_CONFIG",
+    "filename": "experiment_config.json",
+    "version": 1,
+    "created_at": "2026-12-08T19:11:08.845Z",
+    "size_bytes": 227,
+    "sha256": "d362b14cf018c7aa22ea264ba225725295b9b6353742cdd052711f602fdb49de",
+    "path": "data_local\\artifacts\\case4\\art_7d9e21fb\\v1\\experiment_config.json"
+  },
+  {
+    "artifact_id": "art_8db0c522",
+    "type": "RAW_DATA",
+    "filename": "raw_runs.csv",
+    "version": 1,
+    "created_at": "2026-12-08T19:11:08.847Z",
+    "size_bytes": 12632,
+    "sha256": "e15f210dc27177a2ba3b77db1aa64c3d71495894058c20ed2964747527d6b307",
+    "path": "data_local\\artifacts\\case4\\art_8db0c522\\v1\\raw_runs.csv"
+  },
+  {
+    "artifact_id": "art_2c5a9481",
+    "type": "RESULT_TABLE",
+    "filename": "metrics_by_seed.csv",
+    "version": 1,
+    "created_at": "2026-12-08T19:11:08.849Z",
+    "size_bytes": 306,
+    "sha256": "721d775424d22ffc409d64ff49260bc545209002e409363cc67f295b8bb9b0c7",
+    "path": "data_local\\artifacts\\case4\\art_2c5a9481\\v1\\metrics_by_seed.csv"
+  },
+  {
+    "artifact_id": "art_6524b5d9",
+    "type": "EXPERIMENT_LOG",
+    "filename": "summary.md",
+    "version": 1,
+    "created_at": "2026-12-08T19:11:08.851Z",
+    "size_bytes": 793,
+    "sha256": "27d7008f5b333081cd3708d4e2527f209b8043d735c9b7daac4c1428214be675",
+    "path": "data_local\\artifacts\\case4\\art_6524b5d9\\v1\\summary.md"
+  },
+  {
+    "artifact_id": "art_673de49e",
+    "type": "EXPERIMENT_CONFIG",
+    "filename": "experiment_config.json",
+    "version": 1,
+    "created_at": "2026-12-08T19:11:08.879Z",
+    "size_bytes": 220,
+    "sha256": "330b2439863c6600409931b16763774e8ae22d2562e2298f242028d2353bf197",
+    "path": "data_local\\artifacts\\case4\\art_673de49e\\v1\\experiment_config.json"
+  },
+  {
+    "artifact_id": "art_829d87ea",
+    "type": "RAW_DATA",
+    "filename": "raw_runs.csv",
+    "version": 1,
+    "created_at": "2026-12-08T19:11:08.882Z",
+    "size_bytes": 12488,
+    "sha256": "6683ac6d6a0bb6e467fe9dae457820a231e63da7c0b4305d4b696701bca49f33",
+    "path": "data_local\\artifacts\\case4\\art_829d87ea\\v1\\raw_runs.csv"
+  },
+  {
+    "artifact_id": "art_d89e12c1",
+    "type": "RESULT_TABLE",
+    "filename": "metrics_by_seed.csv",
+    "version": 1,
+    "created_at": "2026-12-08T19:11:08.885Z",
+    "size_bytes": 301,
+    "sha256": "fbb07e4c7d09f0237f19bead66567613e39a6ba7951a1a22907563d237bca386",
+    "path": "data_local\\artifacts\\case4\\art_d89e12c1\\v1\\metrics_by_seed.csv"
+  },
+  {
+    "artifact_id": "art_451721f2",
+    "type": "EXPERIMENT_LOG",
+    "filename": "summary.md",
+    "version": 1,
+    "created_at": "2026-12-08T19:11:08.887Z",
+    "size_bytes": 790,
+    "sha256": "f29b50eb120b44701907a4c75da34c0c0f7bda1a1ace73d40e9ddf20b1d8663a",
+    "path": "data_local\\artifacts\\case4\\art_451721f2\\v1\\summary.md"
+  },
+  {
+    "artifact_id": "art_0b0f497b",
+    "type": "EXPERIMENT_CONFIG",
+    "filename": "experiment_config.json",
+    "version": 1,
+    "created_at": "2026-12-08T19:11:08.913Z",
+    "size_bytes": 220,
+    "sha256": "958a445b03a30891fe97ec6041a65bb2cdfa6072fddf0c28041ba99ecace78fd",
+    "path": "data_local\\artifacts\\case4\\art_0b0f497b\\v1\\experiment_config.json"
+  },
+  {
+    "artifact_id": "art_4e53b23b",
+    "type": "RAW_DATA",
+    "filename": "raw_runs.csv",
+    "version": 1,
+    "created_at": "2026-12-08T19:11:08.915Z",
+    "size_bytes": 12626,
+    "sha256": "c51df78e430b2d27f5b645256010cbe14f9c185d3c2e468ba517d9eacbb38a1f",
+    "path": "data_local\\artifacts\\case4\\art_4e53b23b\\v1\\raw_runs.csv"
+  },
+  {
+    "artifact_id": "art_d1d89cc7",
+    "type": "RESULT_TABLE",
+    "filename": "metrics_by_seed.csv",
+    "version": 1,
+    "created_at": "2026-12-08T19:11:08.917Z",
+    "size_bytes": 302,
+    "sha256": "b328cdfa96056701674685f6e31fe2107a33c212542014e9048a0e5bf908aae7",
+    "path": "data_local\\artifacts\\case4\\art_d1d89cc7\\v1\\metrics_by_seed.csv"
+  },
+  {
+    "artifact_id": "art_cb9a4ffc",
+    "type": "EXPERIMENT_LOG",
+    "filename": "summary.md",
+    "version": 1,
+    "created_at": "2026-12-08T19:11:08.919Z",
+    "size_bytes": 787,
+    "sha256": "3c0b2008e52ed930b17a96a9c5f93fb0a1fa1398b03d2ff9b9db5b1672769d7b",
+    "path": "data_local\\artifacts\\case4\\art_cb9a4ffc\\v1\\summary.md"
+  },
+  {
+    "artifact_id": "art_ce47322d",
+    "type": "EXPERIMENT_CONFIG",
+    "filename": "experiment_spec.json",
+    "version": 1,
+    "created_at": "2026-12-08T19:12:15.784Z",
+    "size_bytes": 8287,
+    "sha256": "698d682c752bf887edf8abdce879ce37d813b598e35de5f8c5863071ed1b9030",
+    "path": "data_local\\artifacts\\case4\\art_ce47322d\\v1\\experiment_spec.json"
+  },
+  {
+    "artifact_id": "art_bf422c9f",
+    "type": "METHOD",
+    "filename": "method.md",
+    "version": 1,
+    "created_at": "2026-12-08T19:12:15.787Z",
+    "size_bytes": 1007,
+    "sha256": "0b3ba144ae7b22d46ed92c1e2977a6cc1ca04b0e3e6e94b2ffdbf72a6b680353",
+    "path": "data_local\\artifacts\\case4\\art_bf422c9f\\v1\\method.md"
+  },
+  {
+    "artifact_id": "art_b4af5eed",
+    "type": "SOURCE_CODE",
+    "filename": "algorithms.py",
+    "version": 1,
+    "created_at": "2026-12-08T19:12:15.790Z",
+    "size_bytes": 2356,
+    "sha256": "b41e85a7728142032289d64e2c06c58972466fdd22a2a996d9d5dc1063510f65",
+    "path": "data_local\\artifacts\\case4\\art_b4af5eed\\v1\\algorithms.py"
+  },
+  {
+    "artifact_id": "art_9295fd72",
+    "type": "RESEARCH_PACKAGE",
+    "filename": "research_package.md",
+    "version": 1,
+    "created_at": "2026-12-08T19:12:15.793Z",
+    "size_bytes": 9949,
+    "sha256": "96bb85bb9fde60ecd6032eccd38f7d0dff58389012df5f652b97bcc091fd86ff",
+    "path": "data_local\\artifacts\\case4\\art_9295fd72\\v1\\research_package.md"
+  },
+  {
+    "artifact_id": "art_03363821",
+    "type": "MANUSCRIPT",
+    "filename": "manuscript.md",
+    "version": 1,
+    "created_at": "2026-12-08T19:14:35.813Z",
+    "size_bytes": 4291,
+    "sha256": "5eb1464e1fa4831854ee003d6d3b47679e1ff93c80ca2ba57866d55a221af87f",
+    "path": "data_local\\artifacts\\case4\\art_03363821\\v1\\manuscript.md"
+  },
+  {
+    "artifact_id": "art_4a4f6e33",
+    "type": "REFERENCES",
+    "filename": "references.md",
+    "version": 1,
+    "created_at": "2026-12-08T19:14:35.816Z",
+    "size_bytes": 1288,
+    "sha256": "520daea18798be7ada0c904497af2e31a6184bb8655e1ee0c1c3d00435a28f54",
+    "path": "data_local\\artifacts\\case4\\art_4a4f6e33\\v1\\references.md"
+  },
+  {
+    "artifact_id": "art_be0ab2bf",
+    "type": "REVISION_REPORT",
+    "filename": "revision_response.md",
+    "version": 1,
+    "created_at": "2026-12-08T19:14:55.254Z",
+    "size_bytes": 911,
+    "sha256": "be4d0a8bf03f98f9552c7c6c73344cb81dd25d86f7e7bee0416cfe0c183d7f3e",
+    "path": "data_local\\artifacts\\case4\\art_be0ab2bf\\v1\\revision_response.md"
+  },
+  {
+    "artifact_id": "art_cb0243f6",
+    "type": "CLAIM_LEDGER",
+    "filename": "claim_evidence.json",
+    "version": 1,
+    "created_at": "2026-12-08T19:14:55.256Z",
+    "size_bytes": 5246,
+    "sha256": "69c79f8d545343e18b54cccc2df68ce6adcdee96f849f744668ce43926a7381a",
+    "path": "data_local\\artifacts\\case4\\art_cb0243f6\\v1\\claim_evidence.json"
+  },
+  {
+    "artifact_id": "art_4db9e82e",
+    "type": "REVIEW_REPORT",
+    "filename": "review_report.md",
+    "version": 1,
+    "created_at": "2026-12-08T19:17:09.030Z",
+    "size_bytes": 9952,
+    "sha256": "97d10566d4fb529b93218d17b8d9883f092810916e200d03e8a2b58557ebdb28",
+    "path": "data_local\\artifacts\\case4\\art_4db9e82e\\v1\\review_report.md"
+  },
+  {
+    "artifact_id": "art_87957234",
+    "type": "REVIEW_DECISION",
+    "filename": "review_decision.json",
+    "version": 1,
+    "created_at": "2026-12-08T19:17:09.033Z",
+    "size_bytes": 8738,
+    "sha256": "786ba5bef54e7f0a134221f658cf16ff0d05b318b7ad3d49229d068a9b7d9e70",
+    "path": "data_local\\artifacts\\case4\\art_87957234\\v1\\review_decision.json"
+  }
+]

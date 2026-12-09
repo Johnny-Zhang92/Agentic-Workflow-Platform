@@ -1,0 +1,16 @@
+team: A
+module_id: IDEA
+name: Idea Intelligence
+version: 0.1.0
+contract_version: "0.1"
+description: 科研 Idea 核查与优化（文献检索、创新性评估、反向质疑、方案优化）
+capabilities:
+  - literature_analysis
+  - novelty_assessment
+  - idea_optimization
+required_workflow_patterns:
+  - Concurrent   # 多路文献检索
+  - Group Chat   # 方案讨论或 Handoff 到反方评审
+deliverables:
+  - IDEA_DOSSIER
+  - RESEARCH_PROPOSAL

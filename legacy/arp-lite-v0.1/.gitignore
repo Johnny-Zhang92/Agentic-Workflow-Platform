@@ -1,0 +1,12 @@
+# data / runtime output never goes into Git
+data/
+.env
+.venv/
+.venv-maf/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+build/
+dist/

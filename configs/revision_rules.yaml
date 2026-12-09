@@ -1,0 +1,20 @@
+# 审稿问题 -> 目标插件（契约冻结 §5）。平台以此为准，REVIEW 插件只能建议。
+rules:
+  idea_novelty: arp.idea
+  idea_scope: arp.idea
+  related_work: arp.idea
+  method_error: arp.research
+  algorithm_error: arp.research
+  missing_baseline: arp.research
+  experiment_support: arp.research
+  paper_structure: arp.writing
+  figure_inconsistency: arp.writing
+  citation_error: arp.writing
+
+default_target: null
+max_rounds: 2
+priority_by_severity:
+  info: minor
+  warning: minor
+  major: major
+  critical: critical

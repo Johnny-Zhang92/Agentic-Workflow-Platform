@@ -1,0 +1,149 @@
+{
+  "claims": [
+    {
+      "claim": "实验配置为 num_actions=8、num_steps=6000、alpha=0.1、epsilon=0.1、噪声档{0.5,2.0}、种子{0,1,2,99}。",
+      "evidence_artifact_id": null,
+      "status": "unverified",
+      "confidence": 0.4
+    },
+    {
+      "claim": "研究问题为8臂tabular Gaussian bandit，Q*∈[-1,1]已知；基线为q_learning，候选为double_q_learning。",
+      "evidence_artifact_id": null,
+      "status": "unverified",
+      "confidence": 0.4
+    },
+    {
+      "claim": "逐种子配对偏差抑制量定义为 D_s(σ)=B_{Q,s}(σ)-B_{DQ,s}(σ)，正值表示Double Q偏差更低；主偏差B口径为null。",
+      "evidence_artifact_id": null,
+      "status": "unverified",
+      "confidence": 0.4
+    },
+    {
+      "claim": "逐种子配对RMSE差定义为 ΔRMSE_s(σ)=RMSE_{DQ,s}(σ)-RMSE_{Q,s}(σ)，正值表示Double Q更差；逐种子配对RMSE汇总规则未提供。",
+      "evidence_artifact_id": null,
+      "status": "unverified",
+      "confidence": 0.4
+    },
+    {
+      "claim": "初始化给出Q(0)=0、Q1(0)=Q2(0)=0、ε-greedy、DQL以0.5概率更新Q1否则Q2、按(Q1+Q2)/2选动作。",
+      "evidence_artifact_id": null,
+      "status": "unverified",
+      "confidence": 0.4
+    },
+    {
+      "claim": "结果表1显示0.5档候选bias=0.000738、基线bias=-0.08831、bias差=0.089048；候选RMSE=0.097888、基线RMSE=0.123334。",
+      "evidence_artifact_id": null,
+      "status": "unverified",
+      "confidence": 0.5
+    },
+    {
+      "claim": "结果表1显示2.0档候选bias=0.002848、基线bias=-0.251997、bias差=0.254845；候选RMSE=0.425972、基线RMSE=0.631706。",
+      "evidence_artifact_id": null,
+      "status": "unverified",
+      "confidence": 0.5
+    },
+    {
+      "claim": "结果表2给出部分逐种子结果，例如0.5档DQL seed0 bias=-0.02691、RMSE=0.07283、收敛步35；DQL seed99 bias=0.088546；2.0档DQL seed99 bias=0.354182。",
+      "evidence_artifact_id": null,
+      "status": "unverified",
+      "confidence": 0.5
+    },
+    {
+      "claim": "逐种子D_s与ΔRMSE_s未完整提供，H1不能按配对判定，只能弱化为聚合均值比较；H2记为未检验；H3因C_max/C_greedy规则null，口径敏感性未检验。",
+      "evidence_artifact_id": null,
+      "status": "unverified",
+      "confidence": 0.4
+    },
+    {
+      "claim": "奖励生成公式、0.5/2.0噪声参数映射、奖励随机源与Q*耦合、主偏差口径、max与贪心动作规则、Double Q更细实现规则均为null，导致不可完全复现。",
+      "evidence_artifact_id": null,
+      "status": "unverified",
+      "confidence": 0.4
+    },
+    {
+      "claim": "聚合RMSE在两档均低于基线。",
+      "evidence_artifact_id": null,
+      "status": "unverified",
+      "confidence": 0.4
+    },
+    {
+      "claim": "H1的2.0档聚合bias差0.254845大于0.5档0.089048，但因逐种子D_s与主偏差口径缺失，不能据此作强趋势主张。",
+      "evidence_artifact_id": null,
+      "status": "unverified",
+      "confidence": 0.4
+    }
+  ],
+  "dropped": [
+    {
+      "claim": "实验配置为 num_actions=8、num_steps=6000、alpha=0.1、epsilon=0.1、噪声档{0.5,2.0}、种子{0,1,2,99}。",
+      "reason": "证据 ID 不在材料中"
+    },
+    {
+      "claim": "研究问题为8臂tabular Gaussian bandit，Q*∈[-1,1]已知；基线为q_learning，候选为double_q_learning。",
+      "reason": "证据 ID 不在材料中"
+    },
+    {
+      "claim": "逐种子配对偏差抑制量定义为 D_s(σ)=B_{Q,s}(σ)-B_{DQ,s}(σ)，正值表示Double Q偏差更低；主偏差B口径为null。",
+      "reason": "证据 ID 不在材料中"
+    },
+    {
+      "claim": "逐种子配对RMSE差定义为 ΔRMSE_s(σ)=RMSE_{DQ,s}(σ)-RMSE_{Q,s}(σ)，正值表示Double Q更差；逐种子配对RMSE汇总规则未提供。",
+      "reason": "证据 ID 不在材料中"
+    },
+    {
+      "claim": "初始化给出Q(0)=0、Q1(0)=Q2(0)=0、ε-greedy、DQL以0.5概率更新Q1否则Q2、按(Q1+Q2)/2选动作。",
+      "reason": "证据 ID 不在材料中"
+    },
+    {
+      "claim": "结果表1显示0.5档候选bias=0.000738、基线bias=-0.08831、bias差=0.089048；候选RMSE=0.097888、基线RMSE=0.123334。",
+      "reason": "证据 ID 不在材料中"
+    },
+    {
+      "claim": "结果表1显示2.0档候选bias=0.002848、基线bias=-0.251997、bias差=0.254845；候选RMSE=0.425972、基线RMSE=0.631706。",
+      "reason": "证据 ID 不在材料中"
+    },
+    {
+      "claim": "结果表2给出部分逐种子结果，例如0.5档DQL seed0 bias=-0.02691、RMSE=0.07283、收敛步35；DQL seed99 bias=0.088546；2.0档DQL seed99 bias=0.354182。",
+      "reason": "证据 ID 不在材料中"
+    },
+    {
+      "claim": "逐种子D_s与ΔRMSE_s未完整提供，H1不能按配对判定，只能弱化为聚合均值比较；H2记为未检验；H3因C_max/C_greedy规则null，口径敏感性未检验。",
+      "reason": "证据 ID 不在材料中"
+    },
+    {
+      "claim": "奖励生成公式、0.5/2.0噪声参数映射、奖励随机源与Q*耦合、主偏差口径、max与贪心动作规则、Double Q更细实现规则均为null，导致不可完全复现。",
+      "reason": "证据 ID 不在材料中"
+    },
+    {
+      "claim": "聚合RMSE在两档均低于基线。",
+      "reason": "证据 ID 不在材料中"
+    },
+    {
+      "claim": "H1的2.0档聚合bias差0.254845大于0.5档0.089048，但因逐种子D_s与主偏差口径缺失，不能据此作强趋势主张。",
+      "reason": "证据 ID 不在材料中"
+    }
+  ],
+  "numeric_warnings": [],
+  "allowed_artifacts": [
+    "art_a6110e1c",
+    "art_2a0a2dd9",
+    "art_441e0fff",
+    "art_f0c34b42",
+    "art_88e0a0c2",
+    "art_79987e4d",
+    "art_8688979d",
+    "art_ce6c4005",
+    "art_9429055b",
+    "art_a6318c62",
+    "art_2c74261b",
+    "art_4841b348",
+    "art_28411c6e",
+    "art_448378f3",
+    "art_36d9f8ce",
+    "art_b1c2c689",
+    "art_d2d27424",
+    "art_06883737",
+    "art_261e9a7e",
+    "art_0413b163"
+  ]
+}

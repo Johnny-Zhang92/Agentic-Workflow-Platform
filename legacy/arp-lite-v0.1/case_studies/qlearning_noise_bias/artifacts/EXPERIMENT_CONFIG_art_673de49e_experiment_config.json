@@ -1,0 +1,1 @@
+{"benchmark_id": "q_learning_maximization_bias", "algorithm_id": "q_learning", "config": {"num_actions":8,"reward_noise_std":0.5,"num_steps":6000,"alpha":0.1,"epsilon":0.1,"rmse_sample_every":50}, "seeds": [0, 1, 2, 99]}

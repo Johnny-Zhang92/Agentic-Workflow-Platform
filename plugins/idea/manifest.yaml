@@ -1,0 +1,44 @@
+plugin_id: arp.idea
+display_name: IDEA Research Plugin
+version: 1.0.0
+plugin_api_version: "0.1"
+description: Research idea verification and refinement
+entrypoint: plugins.idea.plugin:IdeaPlugin
+
+capabilities:
+  - literature_search
+  - paper_reading
+  - novelty_assessment
+  - journal_fit
+  - proposal_refinement
+
+permissions:
+  - model.invoke
+  - literature.search
+  - artifact.read
+  - artifact.write
+  - event.publish
+
+input_schema: core.contracts.PluginRequest
+output_schema: core.contracts.PluginResult
+
+timeouts:
+  default_seconds: 900
+
+ui_contributions:
+  workspace:
+    input_forms:
+      - id: idea_submission
+        schema: IdeaSubmission
+    actions:
+      - id: start_idea_audit
+        label: 开始 Idea 核查
+  editor:
+    artifact_types:
+      - idea_audit_report
+      - research_proposal
+    renderers:
+      - artifact_type: idea_audit_report
+        renderer: structured_document
+      - artifact_type: research_proposal
+        renderer: markdown

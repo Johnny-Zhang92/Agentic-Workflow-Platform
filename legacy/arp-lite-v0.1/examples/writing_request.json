@@ -1,0 +1,8 @@
+{
+    "task_description":  "根据 ResearchPackage 撰写论文草稿",
+    "parameters":  {
+                       "template":  "neurips-lite",
+                       "language":  "zh"
+                   },
+    "revision_round":  0
+}

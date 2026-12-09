@@ -1,0 +1,304 @@
+{
+  "plan": {
+    "hypothesis": "H1：在8臂tabular Gaussian bandit、真实Q值[-1,1]已知、num_steps=4000、alpha=0.1、epsilon=0.1、奖励噪声标准差档0.5与2.0、种子0/1/2下，按预定义主偏差口径计算逐种子配对偏差抑制量D_s(sigma)=B_q_learning(s,sigma)-B_double_q_learning(s,sigma)，并报告逐种子D_s及跨种子汇总；仅当2.0档的配对抑制量汇总大于0.5档且逐种子证据不反向时，初步支持H1，否则反驳或降级为初步证据。H2：同环境同种子配对时，定义ΔRMSE_s(sigma)=RMSE_double_q_learning(s,sigma)-RMSE_q_learning(s,sigma)，报告逐种子ΔRMSE_s及汇总；若逐种子ΔRMSE_s一致为正或汇总区间显示系统性变差，则H2被反驳，否则不判为系统性变差。H3：在全动作、max动作、贪心/被选动作三类偏差口径下分别重复算法比较；若方向反转则口径敏感性成立，否则支持方向一致。奖励生成公式、0.5/2.0噪声档到噪声参数的具体映射、奖励随机源与Q*耦合：null（输入材料未提供，按审稿要求标记为不可复现；执行前需由实现方补齐并固定）。",
+    "benchmark_id": "q_learning_maximization_bias",
+    "algorithm_id": "double_q_learning",
+    "baseline_algorithm_id": "q_learning",
+    "config": {
+      "num_actions": 8,
+      "reward_noise_std": 0.5,
+      "num_steps": 6000,
+      "alpha": 0.1,
+      "epsilon": 0.1
+    },
+    "noise_levels": [
+      0.5,
+      2.0
+    ],
+    "seeds": [
+      0,
+      1,
+      2,
+      99
+    ],
+    "metrics": [
+      "符号/绝对偏差（全动作、max动作、贪心/被选动作三类口径，需预定义）",
+      "逐种子逐噪声配对偏差抑制量D_s(sigma)=B_q_learning(s,sigma)-B_double_q_learning(s,sigma)",
+      "跨种子配对偏差抑制量均值与离散度/区间",
+      "Q值RMSE及逐种子配对RMSE差ΔRMSE_s(sigma)=RMSE_double_q_learning(s,sigma)-RMSE_q_learning(s,sigma)",
+      "跨种子配对RMSE差汇总与离散度/区间",
+      "逐step偏差/RMSE曲线与最终Q表",
+      "偏差-RMSE权衡点或平台值",
+      "奖励生成公式/噪声映射/随机源与Q*耦合：null（输入材料未提供，标记不可复现）"
+    ],
+    "rationale": "实验固定benchmark=q_learning_maximization_bias，候选算法为double_q_learning，基线为q_learning；参数取输入材料给定的8臂、4000步、alpha=0.1、epsilon=0.1，噪声档为0.5与2.0，种子为0/1/2。针对审稿要求：奖励生成公式、噪声档0.5/2.0对应的具体噪声参数、奖励随机数与种子/Q*的耦合方式在输入材料中未提供，因此写null并标记不可复现，不能编造。针对H1，明确使用逐种子配对偏差抑制量并按种子报告，表1中的bias差不得在未说明时当作逐种子配对差均值；若只能报告聚合均值，则H1须弱化为聚合均值比较并降低趋势主张强度。针对H2，明确逐种子配对RMSE差公式并报告逐种子值与汇总；若未计算逐种子配对RMSE，则将H2降级为未检验并删除系统性结论。针对H3，预定义全动作、max动作、贪心/被选动作三类偏差口径，分别检验算法比较方向。仅有两个噪声档和三个种子，趋势结论仅作初步证据；Double Q的双表聚合、动作选择、随机更新侧和初始化规则需在实现中固定，材料未提供具体规则处写null/待补充。未提供来源。"
+  },
+  "executed": {
+    "base_config": {
+      "num_actions": 8,
+      "num_steps": 6000,
+      "alpha": 0.1,
+      "epsilon": 0.1
+    },
+    "noise_levels": [
+      0.5,
+      2.0
+    ],
+    "seeds": [
+      0,
+      1,
+      2,
+      99
+    ],
+    "algorithms": [
+      "double_q_learning",
+      "q_learning"
+    ]
+  },
+  "runs": [
+    {
+      "algorithm": "double_q_learning",
+      "noise": 0.5,
+      "aggregate": {
+        "seed_count": 4,
+        "overestimation_bias_mean": 0.000738,
+        "overestimation_bias_std": 0.051787,
+        "q_rmse_mean": 0.097888,
+        "q_rmse_std": 0.027999,
+        "policy_return_mean": 0.69978,
+        "policy_return_std": 0.133154,
+        "optimal_action_rate_mean": 0.682333,
+        "optimal_action_rate_std": 0.307089,
+        "convergence_step_mean": 37.25,
+        "convergence_step_std": 8.437269
+      },
+      "per_seed": [
+        {
+          "seed": 0,
+          "overestimation_bias": -0.02691,
+          "q_rmse": 0.07283,
+          "policy_return": 0.688844,
+          "optimal_value": 0.688844,
+          "optimal_action_rate": 0.824,
+          "convergence_step": 35
+        },
+        {
+          "seed": 1,
+          "overestimation_bias": -0.014449,
+          "q_rmse": 0.086945,
+          "policy_return": 0.694867,
+          "optimal_value": 0.694867,
+          "optimal_action_rate": 0.835333,
+          "convergence_step": 28
+        },
+        {
+          "seed": 2,
+          "overestimation_bias": -0.044233,
+          "q_rmse": 0.145385,
+          "policy_return": 0.895655,
+          "optimal_value": 0.912069,
+          "optimal_action_rate": 0.154,
+          "convergence_step": 51
+        },
+        {
+          "seed": 99,
+          "overestimation_bias": 0.088546,
+          "q_rmse": 0.086394,
+          "policy_return": 0.519755,
+          "optimal_value": 0.519755,
+          "optimal_action_rate": 0.916,
+          "convergence_step": 35
+        }
+      ],
+      "artifacts": [
+        "art_88e0a0c2",
+        "art_79987e4d",
+        "art_8688979d",
+        "art_ce6c4005"
+      ]
+    },
+    {
+      "algorithm": "double_q_learning",
+      "noise": 2.0,
+      "aggregate": {
+        "seed_count": 4,
+        "overestimation_bias_mean": 0.002848,
+        "overestimation_bias_std": 0.207629,
+        "q_rmse_mean": 0.425972,
+        "q_rmse_std": 0.15663,
+        "policy_return_mean": 0.69978,
+        "policy_return_std": 0.133154,
+        "optimal_action_rate_mean": 0.505417,
+        "optimal_action_rate_std": 0.223035,
+        "convergence_step_mean": -1.0,
+        "convergence_step_std": 0.0
+      },
+      "per_seed": [
+        {
+          "seed": 0,
+          "overestimation_bias": -0.107082,
+          "q_rmse": 0.309042,
+          "policy_return": 0.688844,
+          "optimal_value": 0.688844,
+          "optimal_action_rate": 0.565667,
+          "convergence_step": -1
+        },
+        {
+          "seed": 1,
+          "overestimation_bias": -0.055484,
+          "q_rmse": 0.412847,
+          "policy_return": 0.694867,
+          "optimal_value": 0.694867,
+          "optimal_action_rate": 0.358333,
+          "convergence_step": -1
+        },
+        {
+          "seed": 2,
+          "overestimation_bias": -0.180226,
+          "q_rmse": 0.685716,
+          "policy_return": 0.895655,
+          "optimal_value": 0.912069,
+          "optimal_action_rate": 0.257333,
+          "convergence_step": -1
+        },
+        {
+          "seed": 99,
+          "overestimation_bias": 0.354182,
+          "q_rmse": 0.296282,
+          "policy_return": 0.519755,
+          "optimal_value": 0.519755,
+          "optimal_action_rate": 0.840333,
+          "convergence_step": -1
+        }
+      ],
+      "artifacts": [
+        "art_9429055b",
+        "art_a6318c62",
+        "art_2c74261b",
+        "art_4841b348"
+      ]
+    },
+    {
+      "algorithm": "q_learning",
+      "noise": 0.5,
+      "aggregate": {
+        "seed_count": 4,
+        "overestimation_bias_mean": -0.08831,
+        "overestimation_bias_std": 0.047758,
+        "q_rmse_mean": 0.123334,
+        "q_rmse_std": 0.021112,
+        "policy_return_mean": 0.674529,
+        "policy_return_std": 0.150008,
+        "optimal_action_rate_mean": 0.6785,
+        "optimal_action_rate_std": 0.11543,
+        "convergence_step_mean": 36.75,
+        "convergence_step_std": 18.280796
+      },
+      "per_seed": [
+        {
+          "seed": 0,
+          "overestimation_bias": -0.13303,
+          "q_rmse": 0.131065,
+          "policy_return": 0.688844,
+          "optimal_value": 0.688844,
+          "optimal_action_rate": 0.752333,
+          "convergence_step": 68
+        },
+        {
+          "seed": 1,
+          "overestimation_bias": -0.127903,
+          "q_rmse": 0.145104,
+          "policy_return": 0.577447,
+          "optimal_value": 0.694867,
+          "optimal_action_rate": 0.770333,
+          "convergence_step": 23
+        },
+        {
+          "seed": 2,
+          "overestimation_bias": -0.077787,
+          "q_rmse": 0.128756,
+          "policy_return": 0.912069,
+          "optimal_value": 0.912069,
+          "optimal_action_rate": 0.482333,
+          "convergence_step": 31
+        },
+        {
+          "seed": 99,
+          "overestimation_bias": -0.01452,
+          "q_rmse": 0.08841,
+          "policy_return": 0.519755,
+          "optimal_value": 0.519755,
+          "optimal_action_rate": 0.709,
+          "convergence_step": 25
+        }
+      ],
+      "artifacts": [
+        "art_28411c6e",
+        "art_448378f3",
+        "art_36d9f8ce",
+        "art_b1c2c689"
+      ]
+    },
+    {
+      "algorithm": "q_learning",
+      "noise": 2.0,
+      "aggregate": {
+        "seed_count": 4,
+        "overestimation_bias_mean": -0.251997,
+        "overestimation_bias_std": 0.178212,
+        "q_rmse_mean": 0.631706,
+        "q_rmse_std": 0.09589,
+        "policy_return_mean": 0.507955,
+        "policy_return_std": 0.317764,
+        "optimal_action_rate_mean": 0.360833,
+        "optimal_action_rate_std": 0.179329,
+        "convergence_step_mean": -1.0,
+        "convergence_step_std": 0.0
+      },
+      "per_seed": [
+        {
+          "seed": 0,
+          "overestimation_bias": -0.12336,
+          "q_rmse": 0.582411,
+          "policy_return": 0.022549,
+          "optimal_value": 0.688844,
+          "optimal_action_rate": 0.313333,
+          "convergence_step": -1
+        },
+        {
+          "seed": 1,
+          "overestimation_bias": -0.515414,
+          "q_rmse": 0.711217,
+          "policy_return": 0.577447,
+          "optimal_value": 0.694867,
+          "optimal_action_rate": 0.226667,
+          "convergence_step": -1
+        },
+        {
+          "seed": 2,
+          "overestimation_bias": -0.311134,
+          "q_rmse": 0.73401,
+          "policy_return": 0.912069,
+          "optimal_value": 0.912069,
+          "optimal_action_rate": 0.237333,
+          "convergence_step": -1
+        },
+        {
+          "seed": 99,
+          "overestimation_bias": -0.058079,
+          "q_rmse": 0.499187,
+          "policy_return": 0.519755,
+          "optimal_value": 0.519755,
+          "optimal_action_rate": 0.666,
+          "convergence_step": -1
+        }
+      ],
+      "artifacts": [
+        "art_d2d27424",
+        "art_06883737",
+        "art_261e9a7e",
+        "art_0413b163"
+      ]
+    }
+  ]
+}

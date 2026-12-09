@@ -1,0 +1,44 @@
+plugin_id: arp.writing
+display_name: WRITING Research Plugin
+version: 1.0.0
+plugin_api_version: "0.1"
+description: Evidence-traceable manuscript generation
+entrypoint: plugins.writing.plugin:WritingPlugin
+
+capabilities:
+  - outline
+  - drafting
+  - figure_generation
+  - citation_check
+  - consistency_check
+
+permissions:
+  - model.invoke
+  - literature.search
+  - artifact.read
+  - artifact.write
+  - event.publish
+
+input_schema: core.contracts.PluginRequest
+output_schema: core.contracts.PluginResult
+
+timeouts:
+  default_seconds: 900
+
+ui_contributions:
+  workspace:
+    actions:
+      - id: request_revision
+        label: 要求定向修改
+  editor:
+    artifact_types:
+      - manuscript
+      - claim_evidence_map
+      - references
+    renderers:
+      - artifact_type: manuscript
+        renderer: markdown
+      - artifact_type: claim_evidence_map
+        renderer: structured_document
+      - artifact_type: references
+        renderer: table

@@ -1,0 +1,33 @@
+# ARP-Lite V0.1 全局运行配置
+runtime:
+  # 单机单 Orchestrator：同一 project 同时只允许一个 pipeline 写入
+  single_writer: true
+  default_timeout_seconds: 900
+  max_module_retries: 1
+  # auto: 自动通过人工确认点（仅用于集成测试/演示）
+  # manual: 生成 APPROVAL_REQUIRED 事件后暂停，等待 `arp-lite approve`
+  approval_mode: auto
+
+paths:
+  # 相对仓库根目录；也可用 ARP_DATA_DIR 等环境变量覆盖
+  data_dir: ./data
+  artifact_dir: ./data/artifacts
+  state_dir: ./data/state
+  log_dir: ./data/logs
+
+modules:
+  order: [IDEA, RESEARCH, WRITING, REVIEW]
+  # 集成测试时可用 mock 顶替未完成的模块
+  mock: []
+
+revision:
+  max_rounds: 2
+  max_task_attempts: 2
+  stop_on_unresolved_critical: true
+  rules_file: configs/revision_rules.yaml
+
+benchmark:
+  default_benchmark: q_learning_maximization_bias
+  default_algorithm: double_q_learning
+  default_seeds: [0, 1, 2, 3, 4]
+  timeout_seconds: 300

@@ -1,0 +1,50 @@
+plugin_id: arp.research
+display_name: RESEARCH Research Plugin
+version: 1.0.0
+plugin_api_version: "0.1"
+description: Research planning, method design and experiment execution
+entrypoint: plugins.research.plugin:ResearchPlugin
+
+capabilities:
+  - research_planning
+  - method_design
+  - experiment_design
+  - experiment_execution
+  - result_analysis
+
+permissions:
+  - model.invoke
+  - artifact.read
+  - artifact.write
+  - experiment.execute
+  - event.publish
+
+input_schema: core.contracts.PluginRequest
+output_schema: core.contracts.PluginResult
+
+timeouts:
+  default_seconds: 1200
+
+ui_contributions:
+  workspace:
+    actions:
+      - id: approve_experiment_plan
+        label: 确认实验方案
+      - id: start_experiment
+        label: 开始实验
+  editor:
+    artifact_types:
+      - experiment_protocol
+      - method_specification
+      - algorithm_pseudocode
+      - experiment_results
+      - raw_data
+    renderers:
+      - artifact_type: experiment_protocol
+        renderer: structured_document
+      - artifact_type: method_specification
+        renderer: markdown
+      - artifact_type: experiment_results
+        renderer: chart_and_table
+      - artifact_type: raw_data
+        renderer: table

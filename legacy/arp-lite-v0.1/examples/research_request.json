@@ -1,0 +1,13 @@
+{
+    "task_description":  "基于 IdeaDossier 设计消融实验",
+    "parameters":  {
+                       "benchmark_id":  "q_learning_maximization_bias",
+                       "seeds":  [
+                                     0,
+                                     1,
+                                     2
+                                 ],
+                       "algorithm_id":  "double_q_learning"
+                   },
+    "revision_round":  0
+}

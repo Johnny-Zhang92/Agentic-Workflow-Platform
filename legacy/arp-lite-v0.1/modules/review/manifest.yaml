@@ -1,0 +1,16 @@
+team: D
+module_id: REVIEW
+name: Peer Review
+version: 0.1.0
+contract_version: "0.1"
+description: 多审稿人独立评审、主审汇总、RevisionTask 生成
+capabilities:
+  - multi_reviewer
+  - decision
+  - revision_task
+required_workflow_patterns:
+  - Concurrent    # 三个审稿维度并行
+  - Fan-in        # 主审汇总
+deliverables:
+  - REVIEW_REPORT
+  - REVISION_REPORT

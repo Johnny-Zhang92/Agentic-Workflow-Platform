@@ -1,0 +1,43 @@
+[project]
+name = "arp-lite"
+version = "0.1.0"
+description = "ARP-Lite V0.1: minimal multi-agent research framework on Microsoft Agent Framework"
+requires-python = ">=3.11,<3.13"
+readme = "README.md"
+dependencies = [
+    "pydantic>=2,<3",
+    "pyyaml>=6",
+]
+
+[project.optional-dependencies]
+maf = ["agent-framework==1.26.0"]
+dev = [
+    "pytest>=8",
+    "pytest-asyncio>=0.23",
+    "ruff>=0.5",
+]
+
+[project.scripts]
+arp-lite = "arp_lite.cli:main"
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+pythonpath = ["src"]
+testpaths = ["tests"]
+addopts = "-q"
+asyncio_default_fixture_loop_scope = "function"
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+ignore = ["E501"]
