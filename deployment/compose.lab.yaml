@@ -1,0 +1,9 @@
+# 本机（lab）部署覆盖：Web 绑定到所有网卡，供 LAN / Tailscale 直连；
+# 仓库默认仍绑定 127.0.0.1。
+# 启动：docker compose --env-file .env -f deployment/compose.yaml -f deployment/compose.lab.yaml up -d
+services:
+  web:
+    volumes:
+      - ./htpasswd:/etc/nginx/.htpasswd:ro
+    ports:
+      - "8000:80"
