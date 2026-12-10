@@ -62,11 +62,48 @@ export type Artifact = {
 export type EventRow = {
   event_id: string;
   timestamp: string;
+  run_id?: string;
   stage?: string;
   plugin_id?: string;
   agent_id?: string;
   event_type: string;
   payload?: Record<string, unknown>;
+};
+
+/* ------------------------------------------------------- MAF 多 Agent 工作流 */
+export type MafAgent = {
+  agent_id: string;
+  name: string;
+  role: string;
+  status: string;
+  latency_ms: number;
+  preview: string;
+  error: string;
+};
+
+export type MafRun = {
+  maf_run_id: string;
+  project_id: string;
+  idea: string;
+  background: string;
+  status: string;
+  artifact_id: string;
+  agents: MafAgent[];
+  error: string;
+  created_at: string;
+  updated_at: string;
+  maf_version: string;
+};
+
+export const mafApi = {
+  runtime: () =>
+    req<{ maf_version: string; parallel_agents: number; agents: MafAgent[]; llm_mode: string }>(
+      "/maf-runtime",
+    ),
+  start: (projectId: string, body: { idea: string; background?: string }) =>
+    req<MafRun>(`/projects/${projectId}/maf-runs`, { method: "POST", body: JSON.stringify(body) }),
+  list: (projectId: string) => req<MafRun[]>(`/projects/${projectId}/maf-runs`),
+  get: (mafRunId: string) => req<MafRun>(`/maf-runs/${mafRunId}`),
 };
 
 export type Plugin = {

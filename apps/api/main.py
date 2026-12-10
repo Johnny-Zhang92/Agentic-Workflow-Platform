@@ -32,6 +32,7 @@ from core.db import (
     utcnow,
 )
 from core.events import EventBus
+from core.maf_workflow import MAF_VERSION, MafIdeaWorkflow
 from core.model_gateway import ModelGateway
 from core.orchestrator import ResearchOrchestrator
 from core.plugin_registry import PluginRegistry
@@ -48,6 +49,13 @@ runner = RunnerClient(settings, SessionLocal)
 registry = PluginRegistry(settings, SessionLocal)
 runtime = PluginRuntime(settings, SessionLocal, artifacts, events, models, runner)
 orchestrator = ResearchOrchestrator(settings, registry, runtime, events, SessionLocal, artifacts)
+maf_workflow = MafIdeaWorkflow(
+    session_factory=SessionLocal,
+    events=events,
+    artifact_store=artifacts,
+    gateway=models,
+    model_name=settings.model_name,
+)
 
 app = FastAPI(title="ARP-Lite Platform", version="0.1.0")
 app.add_middleware(
@@ -256,6 +264,54 @@ def cancel_run(run_id: str) -> dict:
         return orchestrator.cancel(run_id)
     except Exception as exc:  # noqa: BLE001
         raise HTTPException(400, str(exc)) from exc
+
+
+# --------------------------------------------------------------------- MAF 多 Agent 工作流
+class MafRunIn(BaseModel):
+    idea: str = Field(min_length=1, max_length=4000)
+    background: str = ""
+
+
+@app.get("/api/v1/maf-runtime")
+def maf_runtime() -> dict:
+    """前端调用前先确认 MAF 可用，并拿到 Agent 花名册。"""
+    return {
+        "maf_version": MAF_VERSION,
+        "workflow": "maf.idea_brief",
+        "parallel_agents": len(maf_workflow.roster()) - 1,
+        "agents": maf_workflow.roster(),
+        "llm_mode": models.mode,
+    }
+
+
+@app.post("/api/v1/projects/{project_id}/maf-runs")
+def start_maf_run(project_id: str, payload: MafRunIn) -> dict:
+    """Workspace 输入 Idea → 三个专业 Agent 并行分析 → 汇总为 Research Editor 可编辑的 Artifact。"""
+    with SessionLocal() as session:
+        project = session.get(Project, project_id)
+        if project is None:
+            raise HTTPException(404, "项目不存在")
+    running = maf_workflow.latest_for_project(project_id)
+    if running and running["status"] == "RUNNING":
+        raise HTTPException(409, f"该项目已有运行中的多 Agent 工作流：{running['maf_run_id']}")
+    return maf_workflow.start(
+        project_id,
+        payload.idea.strip(),
+        payload.background.strip() or (project.background or ""),
+    )
+
+
+@app.get("/api/v1/projects/{project_id}/maf-runs")
+def list_maf_runs(project_id: str, limit: int = Query(20, ge=1, le=100)) -> list[dict]:
+    return maf_workflow.list_for_project(project_id, limit=limit)
+
+
+@app.get("/api/v1/maf-runs/{maf_run_id}")
+def get_maf_run(maf_run_id: str) -> dict:
+    run = maf_workflow.snapshot(maf_run_id)
+    if run is None:
+        raise HTTPException(404, "多 Agent 运行不存在")
+    return run
 
 
 # --------------------------------------------------------------------- 事件 / SSE
@@ -914,4 +970,10 @@ a{{color:#1d4ed8}} code{{background:#f3f4f6;padding:2px 6px;border-radius:4px}}<
 
 @app.get("/healthz")
 def healthz() -> dict:
-    return {"ok": True, "plugins": len(registry.plugins), "llm_mode": models.mode}
+    return {
+        "ok": True,
+        "plugins": len(registry.plugins),
+        "llm_mode": models.mode,
+        "maf_version": MAF_VERSION,
+        "maf_agents": len(maf_workflow.roster()),
+    }

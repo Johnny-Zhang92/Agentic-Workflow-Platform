@@ -218,6 +218,23 @@ class UploadedFile(Base):
     created_at: Mapped[str] = mapped_column(String(40), default=utcnow)
 
 
+class MafRunRow(Base):
+    """MAF 多 Agent 工作流的一次执行（与四阶段科研闭环的 Run 分开存放）。"""
+
+    __tablename__ = "maf_runs"
+
+    id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    project_id: Mapped[str] = mapped_column(String(64), index=True)
+    idea: Mapped[str] = mapped_column(Text, default="")
+    background: Mapped[str] = mapped_column(Text, default="")
+    status: Mapped[str] = mapped_column(String(20), default="RUNNING")
+    artifact_id: Mapped[str] = mapped_column(String(64), default="")
+    agents_json: Mapped[list[dict[str, Any]]] = mapped_column(JSON, default=list)
+    error: Mapped[str] = mapped_column(Text, default="")
+    created_at: Mapped[str] = mapped_column(String(40), default=utcnow)
+    updated_at: Mapped[str] = mapped_column(String(40), default=utcnow)
+
+
 def ensure_schema(engine) -> None:
     """轻量迁移：为已存在的库补新增列（V0.2 的 paused_from / retry_count）。
 

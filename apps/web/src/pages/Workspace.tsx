@@ -15,6 +15,7 @@ import {
   X,
 } from "lucide-react";
 import { api, AWAITING, EventRow, ProjectDetail, Run, STAGE_LABELS } from "../api";
+import { MafPanel } from "../components/MafPanel";
 import { PluginActions } from "../components/PluginActions";
 import {
   Badge,
@@ -214,6 +215,11 @@ export function Workspace({
         className="flex-1 overflow-y-auto"
       >
         <div className="mx-auto max-w-4xl px-6 py-5">
+          <MafPanel
+            projectId={project.project_id}
+            defaultIdea={project.idea}
+            onOpenArtifact={(artifactId) => onEditor(artifactId)}
+          />
           {!run ? (
             <Card>
               <CardContent className="py-12">

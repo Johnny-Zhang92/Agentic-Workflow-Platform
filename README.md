@@ -34,6 +34,22 @@ legacy/arp-lite-v0.1 早期的 CLI 版最小框架（JSON 状态 + 本地文件 
 
 ![workspace](reports/ui_v4_workspace.png)
 
+## MAF 多 Agent 工作流（实验入口）
+
+在 Workspace 里直接写下 Idea，后端用 Microsoft Agent Framework（`agent-framework==1.27.0`）
+建 3 个专业 Agent（文献定位 / 方法可行性 / 风险与贡献）**并行**分析，再由综合 Agent 汇总，
+产出 `idea_brief` 产物进入 Research Editor（可编辑、可按小节定向重写、保留版本链）。
+
+- 入口：Workspace 顶部「多 Agent 工作流」卡片 → 填 Idea → 点「并行分析」
+- 事件：`GET /api/v1/runs/{maf_run_id}/events/stream`（复用现有 SSE 与事件表）
+- 接口：`POST /api/v1/projects/{id}/maf-runs`、`GET /api/v1/maf-runs/{id}`、`GET /api/v1/maf-runtime`
+- 自检：`GET /healthz` 返回 `maf_version` 与 `maf_agents`
+
+与四阶段科研闭环（IDEA → RESEARCH → WRITING → REVIEW）相互独立，不影响原有审批门禁。
+详见 [docs/MAF-多Agent工作流.md](docs/MAF-多Agent工作流.md)。
+
+![maf](docs/screenshots/03-maf-completed.png)
+
 ## 快速开始
 
 ```bash

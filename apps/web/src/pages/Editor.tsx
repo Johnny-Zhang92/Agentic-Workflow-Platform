@@ -36,6 +36,7 @@ import { cn, shortId } from "../lib/utils";
 
 const TYPE_ICON: Record<string, React.ReactNode> = {
   idea_audit_report: <FileJson className="h-3.5 w-3.5" />,
+  idea_brief: <FileText className="h-3.5 w-3.5" />,
   research_proposal: <FileText className="h-3.5 w-3.5" />,
   manuscript: <FileText className="h-3.5 w-3.5" />,
   review_report: <FileText className="h-3.5 w-3.5" />,
