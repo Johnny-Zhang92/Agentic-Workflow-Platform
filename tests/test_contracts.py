@@ -21,7 +21,7 @@ PLUGINS_DIR = pathlib.Path(__file__).resolve().parents[1] / "plugins"
 def test_manifests_are_valid(name: str) -> None:
     raw = yaml.safe_load((PLUGINS_DIR / name / "manifest.yaml").read_text(encoding="utf-8"))
     manifest = PluginManifest(**raw)
-    assert manifest.plugin_api_version == "0.1"
+    assert manifest.plugin_api_version == "0.2"
     assert manifest.capabilities
     assert manifest.ui_contributions
 

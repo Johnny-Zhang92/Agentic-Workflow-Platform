@@ -11,8 +11,9 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, Field, field_validator, model_validator
 
-CONTRACT_VERSION = "0.1"
-PLUGIN_API_VERSION = "0.1"
+CONTRACT_VERSION = "0.2"
+PLUGIN_API_VERSION = "0.2"
+SUPPORTED_PLUGIN_API_VERSIONS: tuple[str, ...] = ("0.2", "0.1")   # 0.1 为过渡期兼容，加载时告警
 
 STAGES: tuple[str, ...] = ("IDEA", "RESEARCH", "WRITING", "REVIEW")
 PLUGIN_IDS: tuple[str, ...] = ("arp.idea", "arp.research", "arp.writing", "arp.review")
@@ -25,24 +26,23 @@ STAGE_TO_PLUGIN: dict[str, str] = {
 PLUGIN_TO_STAGE: dict[str, str] = {v: k for k, v in STAGE_TO_PLUGIN.items()}
 
 ARTIFACT_TYPES: tuple[str, ...] = (
-    "idea_audit_report",
-    "research_proposal",
-    "related_work_report",
-    "method_specification",
-    "algorithm_pseudocode",
-    "experiment_protocol",
-    "source_code",
-    "experiment_run",
-    "experiment_results",
-    "raw_data",
-    "figure",
-    "manuscript",
-    "claim_evidence_map",
-    "review_report",
-    "review_decision",
-    "revision_task",
-    "revision_report",
-    "references",
+    # IDEA
+    "idea_audit_report", "research_proposal", "related_work_report",
+    "idea_parsing_report", "search_strategy", "paper_reading_notes",
+    "related_work_matrix", "claim_verification", "novelty_assessment",
+    "research_gap", "journal_fit_report", "agent_discussion",
+    # RESEARCH
+    "method_specification", "algorithm_pseudocode", "experiment_protocol",
+    "source_code", "experiment_run", "experiment_results", "raw_data", "figure",
+    "research_task_graph", "problem_formulation", "experiment_design",
+    "baseline_results", "sensitivity_analysis", "statistical_analysis",
+    "optimization_proposals", "reproducibility_notes",
+    # WRITING
+    "manuscript", "claim_evidence_map", "references", "material_inventory",
+    "paper_outline", "citation_verification", "consistency_report",
+    # REVIEW
+    "review_report", "review_decision", "revision_report",
+    "consolidated_review", "re_review_report",
 )
 
 CAPABILITIES: tuple[str, ...] = (
@@ -126,6 +126,7 @@ class RunStatus(str, Enum):
     FAILED_RETRYABLE = "FAILED_RETRYABLE"
     FAILED_TERMINAL = "FAILED_TERMINAL"
     HUMAN_REVIEW_REQUIRED = "HUMAN_REVIEW_REQUIRED"
+    REJECTED_TERMINAL = "REJECTED_TERMINAL"
 
 
 class ArtifactStatus(str, Enum):
@@ -195,7 +196,9 @@ class Finding(BaseModel):
     severity: Severity = "info"
     description: str
     evidence_artifact_ids: list[str] = Field(default_factory=list)
+    location: str | None = None
     confidence: float | None = Field(default=None, ge=0.0, le=1.0)
+    requires_action: bool = False
 
 
 class RevisionTask(BaseModel):
@@ -210,6 +213,8 @@ class RevisionTask(BaseModel):
     evidence_refs: list[str] = Field(default_factory=list)
     required_actions: list[str] = Field(min_length=1)
     acceptance_criteria: list[str] = Field(min_length=1)
+    resume_from_stage: Literal["IDEA", "RESEARCH", "WRITING"] = "WRITING"
+    invalidates: list[str] = Field(default_factory=list)
     max_attempts: int = Field(default=2, ge=1, le=5)
     status: RevisionStatus = RevisionStatus.OPEN
 
@@ -246,8 +251,10 @@ class PluginManifest(BaseModel):
     @field_validator("plugin_api_version")
     @classmethod
     def _api_version(cls, value: str) -> str:
-        if value != PLUGIN_API_VERSION:
-            raise ValueError(f"plugin_api_version 必须是 {PLUGIN_API_VERSION}，收到 {value!r}")
+        if value not in SUPPORTED_PLUGIN_API_VERSIONS:
+            raise ValueError(
+                f"plugin_api_version 必须是 {SUPPORTED_PLUGIN_API_VERSIONS} 之一，收到 {value!r}"
+            )
         return value
 
     @field_validator("capabilities")
@@ -347,13 +354,17 @@ class ExperimentSpec(BaseModel):
     action_id: str
     plugin_id: str = "arp.research"
     benchmark_id: str
+    image: str = "arp-lite/benchmark:0.1"
     entrypoint: list[str] = Field(default_factory=lambda: ["python", "run_benchmark.py"])
     params: dict[str, Any] = Field(default_factory=dict)
     seeds: list[int] = Field(default_factory=lambda: [0, 1, 2])
+    base_seed: int = 20261209
+    num_seeds: int = 0          # >0 时 Runner 用 SeedSequence 从 base_seed 展开，忽略 seeds
     timeout_seconds: int = 600
     cpu_limit: float = 1.0
     memory_limit_mb: int = 2048
-    network: bool = False
+    disk_limit_mb: int = 512
+    network: bool = False       # V0.2 由 Runner 强制 False
     input_artifact_ids: list[str] = Field(default_factory=list)
 
 

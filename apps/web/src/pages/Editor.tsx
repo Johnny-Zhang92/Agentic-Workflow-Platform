@@ -1,4 +1,4 @@
-﻿import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   ArrowLeft,
   BarChart3,
@@ -11,7 +11,7 @@ import {
   Sparkles,
   X,
 } from "lucide-react";
-import { api, Artifact, artifactEdit, ProjectDetail } from "../api";
+import { api, Artifact, artifactEdit, pluginApi, ProjectDetail } from "../api";
 import { ExperimentChart, BenchmarkMetrics } from "../components/Chart";
 import { Markdown } from "../components/Markdown";
 import {
@@ -77,6 +77,32 @@ export function Editor({
   const [instruction, setInstruction] = useState("");
   const [busy, setBusy] = useState(false);
   const [feedback, setFeedback] = useState("");
+  const [renderers, setRenderers] = useState<Record<string, string>>({});
+
+  useEffect(() => {
+    const pluginId = selected?.created_by_plugin;
+    if (!pluginId) return;
+    let alive = true;
+    pluginApi
+      .get(pluginId)
+      .then((detail) => {
+        if (!alive) return;
+        const list = detail.ui_contributions?.editor?.renderers ?? [];
+        const map: Record<string, string> = {};
+        for (const item of list) {
+          if (item && typeof item.artifact_type === "string" && typeof item.renderer === "string") {
+            map[item.artifact_type] = item.renderer;
+          }
+        }
+        setRenderers(map);
+      })
+      .catch(() => {
+        if (alive) setRenderers({});
+      });
+    return () => {
+      alive = false;
+    };
+  }, [selected?.created_by_plugin]);
 
   useEffect(() => {
     setLoading(true);
@@ -169,6 +195,37 @@ export function Editor({
   const renderContent = (artifact: Artifact) => {
     const content = artifact.content ?? "";
     const filename = artifact.filename ?? "";
+    // Manifest 的 editor.renderers 优先；未声明的类型退回按格式推断
+    const forced = renderers[artifact.artifact_type];
+    if (forced === "code") {
+      return (
+        <pre className="mono overflow-auto rounded-md bg-secondary/40 p-3 text-[11.5px] leading-relaxed">
+          {content}
+        </pre>
+      );
+    }
+    if (forced === "json") {
+      let pretty = content;
+      try {
+        pretty = JSON.stringify(JSON.parse(content), null, 2);
+      } catch {
+        /* 非 JSON 时保持原文 */
+      }
+      return (
+        <pre className="mono overflow-auto rounded-md bg-secondary/40 p-3 text-[11.5px] leading-relaxed">
+          {pretty}
+        </pre>
+      );
+    }
+    if (forced === "image" && (artifact.media_type ?? "").startsWith("image/")) {
+      return (
+        <img
+          src={`/api/v1/artifacts/${artifact.artifact_id}/raw`}
+          alt={artifact.artifact_type}
+          className="max-w-full rounded-md border border-border"
+        />
+      );
+    }
     if (filename.endsWith(".md") || artifact.media_type === "text/markdown") {
       return <Markdown content={content} />;
     }

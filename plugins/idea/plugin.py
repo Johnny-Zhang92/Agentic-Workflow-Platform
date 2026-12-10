@@ -40,9 +40,6 @@ class IdeaPlugin:
     async def health_check(self) -> HealthStatus:
         return HealthStatus(healthy=True, detail="idea plugin ready")
 
-    async def resume(self, checkpoint, context) -> PluginResult:  # noqa: ARG002
-        raise NotImplementedError("V0.1 由平台按阶段重放，不实现插件内部 resume")
-
     async def cancel(self, action_id: str) -> None:  # noqa: ARG002
         return None
 

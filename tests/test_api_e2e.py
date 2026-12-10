@@ -83,6 +83,10 @@ def test_full_research_loop(client: TestClient) -> None:
     types_seen = {item["event_type"] for item in events}
     assert {"stage.started", "stage.completed", "approval.required"} <= types_seen
 
+    export = client.get(f"/api/v1/projects/{project_id}/export?format=md")
+    assert export.status_code == 200, export.text
+    assert "artifact" in export.text.lower() or "## " in export.text
+
 
 def test_artifact_content_and_versions(client: TestClient) -> None:
     projects = client.get("/api/v1/projects").json()
@@ -149,3 +153,108 @@ def test_plugin_disable_enable_and_reload(client: TestClient) -> None:
     reloaded = client.post("/api/v1/plugins/arp.review/reload")
     assert reloaded.status_code == 200, reloaded.text
     assert reloaded.json()["version"]
+
+
+def test_plugin_actions_endpoint(client: TestClient) -> None:
+    data = client.get("/api/v1/plugins/arp.idea/actions").json()
+    assert data["plugin_id"] == "arp.idea"
+    actions = {item["id"]: item for item in data["actions"]}
+    assert actions["start_idea_audit"]["action_kind"] == "start_stage"
+    assert actions["start_idea_audit"]["available"] is True
+
+    research = client.get("/api/v1/plugins/arp.research/actions").json()["actions"]
+    kinds = {item["action_kind"] for item in research}
+    assert {"approve_gate", "start_stage"} <= kinds
+
+    missing = client.get("/api/v1/plugins/arp.unknown/actions")
+    assert missing.status_code == 404
+
+
+def test_pause_and_resume_at_gate(client: TestClient) -> None:
+    project = client.post(
+        "/api/v1/projects",
+        json={"name": "pause-test", "idea": "Q-learning bias", "background": ""},
+    ).json()
+    run = client.post(f"/api/v1/projects/{project['project_id']}/runs").json()
+    run_id = run["run_id"]
+    _wait_status(client, run_id, {"WAITING_IDEA_APPROVAL"})
+
+    paused = client.post(f"/api/v1/runs/{run_id}/pause")
+    assert paused.status_code == 200, paused.text
+    assert paused.json()["status"] == "PAUSED"
+    assert paused.json()["paused_from"] == "WAITING_IDEA_APPROVAL"
+
+    resumed = client.post(f"/api/v1/runs/{run_id}/resume")
+    assert resumed.status_code == 200, resumed.text
+    assert resumed.json()["status"] == "WAITING_IDEA_APPROVAL"
+
+    # 恢复后仍可正常审批，且暂停记录已清空
+    _approve(client, run_id, "IDEA")
+    client.post(f"/api/v1/runs/{run_id}/cancel")
+
+
+def test_plugin_schema_endpoint(client: TestClient) -> None:
+    data = client.get("/api/v1/plugins/arp.idea/schemas/IdeaSubmission")
+    assert data.status_code == 200, data.text
+    assert "idea" in data.json()["schema"]["properties"]
+
+    missing = client.get("/api/v1/plugins/arp.idea/schemas/NotAThing")
+    assert missing.status_code == 404
+
+
+def test_cancel_stops_run(client: TestClient) -> None:
+    project = client.post(
+        "/api/v1/projects",
+        json={"name": "cancel-test", "idea": "Q-learning bias", "background": ""},
+    ).json()
+    run_id = client.post(f"/api/v1/projects/{project['project_id']}/runs").json()["run_id"]
+    _wait_status(client, run_id, {"WAITING_IDEA_APPROVAL"})
+
+    cancelled = client.post(f"/api/v1/runs/{run_id}/cancel")
+    assert cancelled.status_code == 200, cancelled.text
+    assert cancelled.json()["status"] == "CANCELLED"
+    time.sleep(1.5)
+    assert client.get(f"/api/v1/runs/{run_id}").json()["status"] == "CANCELLED"
+
+
+def test_upload_and_list(client: TestClient) -> None:
+    project = client.post(
+        "/api/v1/projects",
+        json={"name": "upload-test", "idea": "x", "background": ""},
+    ).json()
+    project_id = project["project_id"]
+
+    uploaded = client.post(
+        f"/api/v1/projects/{project_id}/uploads",
+        files={"file": ("notes.md", b"# notes\n", "text/markdown")},
+    )
+    assert uploaded.status_code == 200, uploaded.text
+    body = uploaded.json()
+    assert body["filename"] == "notes.md"
+    assert len(body["sha256"]) == 64
+
+    listing = client.get(f"/api/v1/projects/{project_id}/uploads").json()
+    assert listing and listing[0]["upload_id"] == body["upload_id"]
+
+
+def test_export_requires_artifacts(client: TestClient) -> None:
+    project = client.post(
+        "/api/v1/projects",
+        json={"name": "export-empty", "idea": "x", "background": ""},
+    ).json()
+    project_id = project["project_id"]
+    assert client.get(f"/api/v1/projects/{project_id}/export").status_code == 409
+    assert client.get(f"/api/v1/projects/{project_id}/export?format=pdf").status_code == 400
+
+
+def test_retry_requires_retryable_status(client: TestClient) -> None:
+    project = client.post(
+        "/api/v1/projects",
+        json={"name": "retry-guard", "idea": "x", "background": ""},
+    ).json()
+    run_id = client.post(f"/api/v1/projects/{project['project_id']}/runs").json()["run_id"]
+    _wait_status(client, run_id, {"WAITING_IDEA_APPROVAL"})
+
+    rejected = client.post(f"/api/v1/runs/{run_id}/retry")
+    assert rejected.status_code == 400, rejected.text
+    client.post(f"/api/v1/runs/{run_id}/cancel")

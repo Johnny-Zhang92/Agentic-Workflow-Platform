@@ -55,17 +55,27 @@ RUN_TRANSITIONS: dict[str, set[str]] = {
     "RESEARCH_RUNNING": {"WAITING_EXPERIMENT_APPROVAL", "WAITING_RESEARCH_APPROVAL", "FAILED_RETRYABLE", "FAILED_TERMINAL"},
     "WAITING_EXPERIMENT_APPROVAL": {"RESEARCH_RUNNING", "EXPERIMENT_RUNNING", "CANCELLED"},
     "EXPERIMENT_RUNNING": {"WAITING_RESEARCH_APPROVAL", "FAILED_RETRYABLE", "FAILED_TERMINAL"},
-    "WAITING_RESEARCH_APPROVAL": {"RESEARCH_RUNNING", "WRITING_RUNNING", "CANCELLED"},
+    "WAITING_RESEARCH_APPROVAL": {"RESEARCH_RUNNING", "WRITING_RUNNING", "CANCELLED", "HUMAN_REVIEW_REQUIRED"},
     "WRITING_RUNNING": {"REVIEW_RUNNING", "FAILED_RETRYABLE", "FAILED_TERMINAL"},
-    "REVIEW_RUNNING": {"REVISION_REQUIRED", "FINAL_APPROVAL", "HUMAN_REVIEW_REQUIRED", "FAILED_RETRYABLE"},
+    "REVIEW_RUNNING": {
+        "REVISION_REQUIRED",
+        "FINAL_APPROVAL",
+        "HUMAN_REVIEW_REQUIRED",
+        "REJECTED_TERMINAL",
+        "IDEA_RUNNING",
+        "RESEARCH_RUNNING",
+        "WRITING_RUNNING",
+        "FAILED_RETRYABLE",
+    },
     "REVISION_REQUIRED": {"REVISION_RUNNING", "HUMAN_REVIEW_REQUIRED"},
     "REVISION_RUNNING": {"REVIEW_RUNNING", "FAILED_RETRYABLE", "HUMAN_REVIEW_REQUIRED"},
-    "FINAL_APPROVAL": {"COMPLETED", "REVISION_REQUIRED", "CANCELLED"},
+    "FINAL_APPROVAL": {"COMPLETED", "REVISION_REQUIRED", "CANCELLED", "HUMAN_REVIEW_REQUIRED"},
     "COMPLETED": set(),
     "FAILED_RETRYABLE": {"HUMAN_REVIEW_REQUIRED", "CANCELLED"},
     "FAILED_TERMINAL": set(),
     "HUMAN_REVIEW_REQUIRED": {"CANCELLED"},
-    "PAUSED": set(),
+    "PAUSED": set(),  # V0.2：恢复需 paused_from 字段，见契约 §12（D-03 剩余项）
+    "REJECTED_TERMINAL": {"CANCELLED"},
     "CANCELLED": set(),
 }
 
@@ -80,6 +90,7 @@ class _RunContext:
     project_id: str
     artifacts: dict[str, list[ArtifactRef]] = field(default_factory=dict)
     revision_round: int = 0
+    reject_count: int = 0
 
 
 class ResearchOrchestrator:
@@ -99,6 +110,7 @@ class ResearchOrchestrator:
         self.session_factory = session_factory
         self.artifact_store = artifact_store
         self._threads: dict[str, threading.Thread] = {}
+        self._cancel_events: dict[str, threading.Event] = {}
 
     # ================================================================== 对外
     def start(self, project_id: str) -> str:
@@ -120,6 +132,7 @@ class ResearchOrchestrator:
             project.updated_at = utcnow()
             session.commit()
             run_id = run.id
+        self._cancel_events[run_id] = threading.Event()
         thread = threading.Thread(target=self._safe_execute, args=(run_id,), daemon=True)
         self._threads[run_id] = thread
         thread.start()
@@ -155,7 +168,54 @@ class ResearchOrchestrator:
             stage=stage,
             payload={"decision": decision, "note": note},
         )
+        # 执行线程已不在（例如 API 重启或门禁超时）时，由审批本身接管后续
+        worker = self._threads.get(run_id)
+        if worker is None or not worker.is_alive():
+            self._continue_after_gate(run_id, stage, decision)
         return data
+
+    def _continue_after_gate(self, run_id: str, stage: str, decision: str) -> None:
+        """没有存活执行线程时，根据门禁结果推进或转人工。"""
+        if stage == "FINAL":
+            target = RunStatus.COMPLETED if decision == "approve" else RunStatus.HUMAN_REVIEW_REQUIRED
+            self._transition(run_id, target, Stage.REVIEW, reason="审批接管（无执行线程）")
+            return
+        if decision != "approve":
+            self._transition(
+                run_id, RunStatus.HUMAN_REVIEW_REQUIRED, Stage(stage), reason="驳回（无执行线程）"
+            )
+            return
+        next_stage = {"IDEA": "RESEARCH", "RESEARCH": "WRITING"}.get(stage)
+        if not next_stage:
+            return
+        thread = threading.Thread(
+            target=self._safe_execute_from, args=(run_id, next_stage), daemon=True
+        )
+        self._threads[run_id] = thread
+        thread.start()
+
+    def recover_orphans(self) -> int:
+        """启动时把"运行中但没有执行线程"的 run 标记为可重试，避免永久卡死。
+
+        WAITING_* 与 FINAL_APPROVAL 不在此列：审批本身可以接管（见 approve）。
+        """
+        live = {
+            "IDEA_RUNNING",
+            "RESEARCH_RUNNING",
+            "WRITING_RUNNING",
+            "REVIEW_RUNNING",
+            "REVISION_RUNNING",
+            "EXPERIMENT_RUNNING",
+        }
+        recovered = 0
+        with self.session_factory() as session:
+            rows = session.scalars(select(Run).where(Run.status.in_(live))).all()
+            for row in rows:
+                row.status = RunStatus.FAILED_RETRYABLE.value
+                row.error = "API 重启导致执行线程丢失；可从当前阶段重试"
+                recovered += 1
+            session.commit()
+        return recovered
 
     # ================================================================== 内部
     def _safe_execute(self, run_id: str) -> None:
@@ -164,39 +224,155 @@ class ResearchOrchestrator:
         except Exception as exc:  # noqa: BLE001
             self._fail(run_id, RunStatus.FAILED_TERMINAL, f"orchestrator error: {type(exc).__name__}: {exc}")
 
+    def _load_artifacts(self, ctx: _RunContext) -> None:
+        """重试时从数据库恢复已产出的 Artifact，供下游阶段作为输入。"""
+        from core.db import ArtifactRow
+
+        inverse = {plugin: stage for stage, plugin in STAGE_PLUGIN.items()}
+        with self.session_factory() as session:
+            rows = session.scalars(
+                select(ArtifactRow)
+                .where(ArtifactRow.project_id == ctx.project_id)
+                .order_by(ArtifactRow.pk)
+            ).all()
+        for row in rows:
+            stage = inverse.get(row.created_by_plugin)
+            if stage is None:
+                continue
+            ctx.artifacts.setdefault(stage.value, []).append(ArtifactRef(**row.to_ref()))
+
+    def _safe_execute_from(self, run_id: str, stage: str) -> None:
+        try:
+            ctx = _RunContext(run_id=run_id, project_id=self._project_of(run_id))
+            self._load_artifacts(ctx)
+            if stage == "IDEA":
+                if not self._phase_idea(ctx, run_id):
+                    return
+                if not self._phase_research(ctx, run_id):
+                    return
+                self._phase_write_review(ctx, run_id)
+            elif stage == "RESEARCH":
+                if not self._phase_research(ctx, run_id):
+                    return
+                self._phase_write_review(ctx, run_id)
+            else:
+                self._phase_write_review(ctx, run_id)
+        except Exception as exc:  # noqa: BLE001
+            self._fail(
+                run_id,
+                RunStatus.FAILED_TERMINAL,
+                f"retry error: {type(exc).__name__}: {exc}",
+            )
+
+    def retry(self, run_id: str) -> dict:
+        """FAILED_RETRYABLE → 从失败阶段重跑，最多 3 次（契约 §12）。"""
+        with self.session_factory() as session:
+            run = session.get(Run, run_id)
+            if run is None:
+                raise OrchestratorError("运行不存在")
+            if run.status != RunStatus.FAILED_RETRYABLE.value:
+                raise OrchestratorError(f"只有 FAILED_RETRYABLE 可重试（当前 {run.status}）")
+            if run.retry_count >= 3:
+                raise OrchestratorError("已重试 3 次，转人工处理")
+            run.retry_count += 1
+            retry_count = run.retry_count
+            stage = run.current_stage or "IDEA"
+            run.error = ""
+            session.commit()
+        target = {
+            "IDEA": RunStatus.IDEA_RUNNING,
+            "RESEARCH": RunStatus.RESEARCH_RUNNING,
+        }.get(stage, RunStatus.WRITING_RUNNING)
+        self._transition(run_id, target, Stage(stage))
+        thread = threading.Thread(
+            target=self._safe_execute_from, args=(run_id, stage), daemon=True
+        )
+        self._threads[run_id] = thread
+        thread.start()
+        project_id = self._project_of(run_id)
+        self.events.emit(
+            "run.started",
+            project_id=project_id,
+            run_id=run_id,
+            payload={"reason": "retry", "stage": stage, "retry_count": retry_count},
+        )
+        return {"run_id": run_id, "status": target.value, "retry_count": retry_count, "stage": stage}
+
     def _execute(self, run: str) -> None:
         ctx = _RunContext(run_id=run, project_id=self._project_of(run))
         self._transition(run, RunStatus.IDEA_RUNNING, Stage.IDEA)
+        if not self._phase_idea(ctx, run):
+            return
+        if not self._phase_research(ctx, run):
+            return
+        self._phase_write_review(ctx, run)
 
-        # ---------------- IDEA
+    def _route_reject(self, ctx: _RunContext, run: str, result: PluginResult) -> None:
+        """REJECT 路由：按 metrics.reject_route 回退到目标阶段，或终止方向。
+
+        最多允许一次回退；再次 REJECT 交人工复核，避免无界循环。
+        """
+        route = str((result.metrics or {}).get("reject_route") or "TERMINAL").upper()
+        if route not in {"IDEA", "RESEARCH", "WRITING"}:
+            self._transition(
+                run, RunStatus.REJECTED_TERMINAL, Stage.REVIEW, reason=f"REJECT route={route}"
+            )
+            return
+        if ctx.reject_count >= 1:
+            self._transition(
+                run, RunStatus.HUMAN_REVIEW_REQUIRED, Stage.REVIEW, reason="REJECT 回退超过一次"
+            )
+            return
+        ctx.reject_count += 1
+        if route == "IDEA":
+            self._transition(run, RunStatus.IDEA_RUNNING, Stage.IDEA, reason="REJECT→IDEA")
+            if not self._phase_idea(ctx, run):
+                return
+            if not self._phase_research(ctx, run):
+                return
+            self._phase_write_review(ctx, run)
+        elif route == "RESEARCH":
+            self._transition(run, RunStatus.RESEARCH_RUNNING, Stage.RESEARCH, reason="REJECT→RESEARCH")
+            if not self._phase_research(ctx, run):
+                return
+            self._phase_write_review(ctx, run)
+        else:
+            self._transition(run, RunStatus.WRITING_RUNNING, Stage.WRITING, reason="REJECT→WRITING")
+            self._phase_write_review(ctx, run)
+
+    def _phase_idea(self, ctx: _RunContext, run: str) -> bool:
         idea_result = self._run_stage(ctx, Stage.IDEA, input_refs=[])
         if not self._ok(ctx, idea_result):
-            return
+            return False
         self._transition(run, RunStatus.WAITING_IDEA_APPROVAL, Stage.IDEA)
         if not self._await_gate(ctx, "IDEA"):
-            return
+            return False
         if not self._last_decision(run, "IDEA"):
             self._transition(run, RunStatus.HUMAN_REVIEW_REQUIRED, Stage.IDEA)
-            return
+            return False
+        return True
 
-        # ---------------- RESEARCH
+    def _phase_research(self, ctx: _RunContext, run: str) -> bool:
         self._transition(run, RunStatus.RESEARCH_RUNNING, Stage.RESEARCH)
         research_result = self._run_stage(
             ctx, Stage.RESEARCH, input_refs=ctx.artifacts.get("IDEA", [])
         )
         if not self._ok(ctx, research_result):
-            return
+            return False
         self._transition(run, RunStatus.WAITING_RESEARCH_APPROVAL, Stage.RESEARCH)
         if not self._await_gate(ctx, "RESEARCH"):
-            return
+            return False
         if not self._last_decision(run, "RESEARCH"):
             self._transition(run, RunStatus.HUMAN_REVIEW_REQUIRED, Stage.RESEARCH)
-            return
+            return False
+        return True
 
-        # ---------------- WRITING -> REVIEW（可能多轮 revision）
+    def _phase_write_review(self, ctx: _RunContext, run: str) -> None:
         first_pass = True
         review_tasks: list[RevisionTask] = []
         while True:
+            if self._is_cancelled(run):
+                return
             if first_pass:
                 self._transition(run, RunStatus.WRITING_RUNNING, Stage.WRITING)
                 writing_result = self._run_stage(
@@ -234,7 +410,7 @@ class ResearchOrchestrator:
                     self._transition(run, RunStatus.HUMAN_REVIEW_REQUIRED, Stage.REVIEW)
                 return
             if decision == "REJECT":
-                self._transition(run, RunStatus.HUMAN_REVIEW_REQUIRED, Stage.REVIEW)
+                self._route_reject(ctx, run, review_result)
                 return
 
             if ctx.revision_round >= self.settings.max_revisions:
@@ -278,6 +454,16 @@ class ResearchOrchestrator:
         revision_tasks: list[RevisionTask] | None = None,
     ) -> PluginResult:
         plugin_id = STAGE_PLUGIN[stage]
+        if self._is_cancelled(ctx.run_id):
+            return PluginResult(
+                request_id=f"req_{ctx.run_id}",
+                project_id=ctx.project_id,
+                run_id=ctx.run_id,
+                action_id=f"act_{ctx.run_id}",
+                plugin_id=plugin_id,
+                status=PluginStatus.CANCELLED,
+                summary="用户已取消，阶段未执行",
+            )
         loaded = self.registry.get(plugin_id)
         result = self.runtime.execute(
             project_id=ctx.project_id,
@@ -325,6 +511,8 @@ class ResearchOrchestrator:
         )
         deadline = time.time() + self.settings.gate_timeout_seconds
         while time.time() < deadline:
+            if self._is_cancelled(ctx.run_id):
+                return False
             with self.session_factory() as session:
                 run = session.get(Run, ctx.run_id)
                 if run and run.status == RunStatus.CANCELLED.value:
@@ -397,16 +585,103 @@ class ResearchOrchestrator:
                 session.commit()
 
     # ------------------------------------------------------------------ 状态
+    # ================================================================== 暂停/恢复
+    def _is_cancelled(self, run_id: str) -> bool:
+        event = self._cancel_events.get(run_id)
+        return bool(event and event.is_set())
+
+    def cancel(self, run_id: str) -> dict:
+        """协作式取消：置位取消信号，执行线程在下一个阶段边界停止。"""
+        self._cancel_events.setdefault(run_id, threading.Event()).set()
+        with self.session_factory() as session:
+            run = session.get(Run, run_id)
+            if run is None:
+                raise OrchestratorError("运行不存在")
+            if run.status in self.TERMINAL_STATUSES:
+                return {"run_id": run_id, "status": run.status}
+            run.status = RunStatus.CANCELLED.value
+            run.updated_at = utcnow()
+            project = session.get(Project, run.project_id)
+            if project is not None:
+                project.status = RunStatus.CANCELLED.value
+                project.updated_at = utcnow()
+            session.commit()
+            project_id = run.project_id
+        self.events.emit(
+            "run.failed",
+            project_id=project_id,
+            run_id=run_id,
+            payload={"reason": "user cancelled"},
+        )
+        return {"run_id": run_id, "status": "CANCELLED"}
+
+    TERMINAL_STATUSES = {
+        "COMPLETED",
+        "CANCELLED",
+        "FAILED_TERMINAL",
+        "REJECTED_TERMINAL",
+    }
+
+    def pause(self, run_id: str, note: str = "") -> dict:
+        """暂停：记录 paused_from，状态置 PAUSED；执行线程在阶段边界继续时按 paused_from 校验。"""
+        with self.session_factory() as session:
+            run = session.get(Run, run_id)
+            if run is None:
+                raise OrchestratorError("运行不存在")
+            if run.status == RunStatus.PAUSED.value:
+                return {"run_id": run_id, "status": run.status, "paused_from": run.paused_from}
+            if run.status in self.TERMINAL_STATUSES:
+                raise OrchestratorError(f"终态 {run.status} 不能暂停")
+            origin = run.status
+            run.paused_from = origin
+            run.status = RunStatus.PAUSED.value
+            run.updated_at = utcnow()
+            session.commit()
+        self.events.emit(
+            "run.paused",
+            project_id=self._project_of(run_id),
+            run_id=run_id,
+            payload={"from": origin, "note": note},
+        )
+        return {"run_id": run_id, "status": "PAUSED", "paused_from": origin}
+
+    def resume(self, run_id: str) -> dict:
+        """恢复到 paused_from；缺失时拒绝，交人工复核。"""
+        with self.session_factory() as session:
+            run = session.get(Run, run_id)
+            if run is None:
+                raise OrchestratorError("运行不存在")
+            if run.status != RunStatus.PAUSED.value:
+                raise OrchestratorError(f"运行未暂停（当前 {run.status}）")
+            origin = run.paused_from
+            if not origin:
+                raise OrchestratorError("缺少 paused_from，无法恢复；请人工复核")
+            run.status = origin
+            run.paused_from = ""
+            run.updated_at = utcnow()
+            session.commit()
+        self.events.emit(
+            "run.resumed",
+            project_id=self._project_of(run_id),
+            run_id=run_id,
+            payload={"to": origin},
+        )
+        return {"run_id": run_id, "status": origin}
+
     def _transition(self, run_id: str, target: RunStatus, stage: Stage | None, reason: str = "") -> None:
         with self.session_factory() as session:
             run = session.get(Run, run_id)
             if run is None:
                 return
             current = run.status
-            allowed = RUN_TRANSITIONS.get(current, set())
+            if current == RunStatus.PAUSED.value:
+                allowed = RUN_TRANSITIONS.get(run.paused_from or "", set())
+            else:
+                allowed = RUN_TRANSITIONS.get(current, set())
             if target.value not in allowed and current != target.value:
                 raise OrchestratorError(f"非法 Run 状态迁移：{current} -> {target.value}")
             run.status = target.value
+            run.paused_from = ""
             if stage is not None:
                 run.current_stage = stage.value
             run.updated_at = utcnow()

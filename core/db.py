@@ -48,6 +48,8 @@ class Run(Base):
     status: Mapped[str] = mapped_column(String(40), default="CREATED")
     current_stage: Mapped[str] = mapped_column(String(20), default="")
     revision_round: Mapped[int] = mapped_column(Integer, default=0)
+    retry_count: Mapped[int] = mapped_column(Integer, default=0)
+    paused_from: Mapped[str] = mapped_column(String(40), default="")
     error: Mapped[str] = mapped_column(Text, default="")
     created_at: Mapped[str] = mapped_column(String(40), default=utcnow)
     updated_at: Mapped[str] = mapped_column(String(40), default=utcnow)
@@ -203,6 +205,43 @@ class ExperimentRow(Base):
     updated_at: Mapped[str] = mapped_column(String(40), default=utcnow)
 
 
+class UploadedFile(Base):
+    __tablename__ = "uploaded_files"
+
+    upload_id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    project_id: Mapped[str] = mapped_column(String(64), index=True)
+    filename: Mapped[str] = mapped_column(String(300))
+    relative_path: Mapped[str] = mapped_column(String(500))
+    sha256: Mapped[str] = mapped_column(String(64))
+    size_bytes: Mapped[int] = mapped_column(Integer, default=0)
+    media_type: Mapped[str] = mapped_column(String(100), default="application/octet-stream")
+    created_at: Mapped[str] = mapped_column(String(40), default=utcnow)
+
+
+def ensure_schema(engine) -> None:
+    """轻量迁移：为已存在的库补新增列（V0.2 的 paused_from / retry_count）。
+
+    create_all 只建新表，不会给旧表加列；这里按实际列名检查后 ALTER，
+    SQLite 与 PostgreSQL 都适用。
+    """
+    from sqlalchemy import inspect, text
+
+    inspector = inspect(engine)
+    if "research_runs" not in inspector.get_table_names():
+        return
+    columns = {column["name"] for column in inspector.get_columns("research_runs")}
+    statements: list[str] = []
+    if "paused_from" not in columns:
+        statements.append("ALTER TABLE research_runs ADD COLUMN paused_from VARCHAR(40) DEFAULT ''")
+    if "retry_count" not in columns:
+        statements.append("ALTER TABLE research_runs ADD COLUMN retry_count INTEGER DEFAULT 0")
+    if not statements:
+        return
+    with engine.begin() as connection:
+        for statement in statements:
+            connection.execute(text(statement))
+
+
 def make_engine(database_url: str, *, echo: bool = False):
     connect_args = {"check_same_thread": False} if database_url.startswith("sqlite") else {}
     return create_engine(database_url, echo=echo, future=True, connect_args=connect_args)
@@ -211,6 +250,7 @@ def make_engine(database_url: str, *, echo: bool = False):
 def make_session_factory(database_url: str):
     engine = make_engine(database_url)
     Base.metadata.create_all(engine)
+    ensure_schema(engine)
     return sessionmaker(bind=engine, expire_on_commit=False, future=True)
 
 

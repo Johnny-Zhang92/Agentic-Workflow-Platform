@@ -15,6 +15,7 @@ import {
   X,
 } from "lucide-react";
 import { api, AWAITING, EventRow, ProjectDetail, Run, STAGE_LABELS } from "../api";
+import { PluginActions } from "../components/PluginActions";
 import {
   Badge,
   Button,
@@ -307,6 +308,34 @@ export function Workspace({
                         <div className="text-[11px] text-muted-foreground">{awaiting.hint}</div>
                       </div>
                     </div>
+                  </CardContent>
+                </Card>
+              )}
+
+              {run && (
+                <PluginActions
+                  projectId={project.project_id}
+                  runId={run.run_id}
+                  stage={run.current_stage}
+                  onDone={onRefresh}
+                />
+              )}
+
+              {run.status === "FAILED_RETRYABLE" && (
+                <Card className="mt-3 border-destructive/30 bg-destructive/5">
+                  <CardContent className="py-3">
+                    <div className="text-[12.5px] font-medium text-destructive">执行中断</div>
+                    <div className="text-[11px] text-muted-foreground">
+                      {run.error || "执行线程已丢失，可从当前阶段重试"}
+                    </div>
+                    <Button
+                      size="sm"
+                      className="mt-2"
+                      loading={busy}
+                      onClick={() => act(() => api.retryRun(run.run_id))}
+                    >
+                      从当前阶段重试
+                    </Button>
                   </CardContent>
                 </Card>
               )}

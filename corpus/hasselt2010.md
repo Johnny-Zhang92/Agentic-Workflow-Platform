@@ -1,4 +1,4 @@
-﻿# van Hasselt (2010) Double Q-learning
+# van Hasselt (2010) Double Q-learning
 
 提出用两个独立的 Q 表交替更新，缓解 max 运算带来的过估计偏差。
 

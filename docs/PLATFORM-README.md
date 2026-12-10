@@ -1,4 +1,4 @@
-﻿# ARP-Lite 插件化平台（M1 垂直切片）
+# ARP-Lite 插件化平台（M1 垂直切片）
 
 按《ARP-Lite-契约冻结与缺口补全-V0.1.md》实现的插件化自动科研平台一期：
 Stable Core + 四个可替换插件 + React Workspace/Editor + 独立 Experiment Runner。

@@ -38,7 +38,65 @@ class ArtifactStore:
         artifact_id: str | None = None,
         status: ArtifactStatus = ArtifactStatus.DRAFT,
     ) -> ArtifactRef:
-        payload = content.encode("utf-8")
+        return self._put(
+            project_id=project_id,
+            run_id=run_id,
+            artifact_type=artifact_type,
+            filename=filename,
+            payload=content.encode("utf-8"),
+            plugin_id=plugin_id,
+            plugin_version=plugin_version,
+            media_type=media_type,
+            parent_artifact_ids=parent_artifact_ids,
+            artifact_id=artifact_id,
+            status=status,
+        )
+
+    def put_bytes(
+        self,
+        *,
+        project_id: str,
+        run_id: str,
+        artifact_type: str,
+        filename: str,
+        content: bytes,
+        plugin_id: str,
+        plugin_version: str,
+        media_type: str = "application/octet-stream",
+        parent_artifact_ids: list[str] | None = None,
+        artifact_id: str | None = None,
+        status: ArtifactStatus = ArtifactStatus.DRAFT,
+    ) -> ArtifactRef:
+        """写入二进制产物（CSV/PNG/PDF/ZIP）。契约 §3.4 `ArtifactStorePort.put_bytes`。"""
+        return self._put(
+            project_id=project_id,
+            run_id=run_id,
+            artifact_type=artifact_type,
+            filename=filename,
+            payload=content,
+            plugin_id=plugin_id,
+            plugin_version=plugin_version,
+            media_type=media_type,
+            parent_artifact_ids=parent_artifact_ids,
+            artifact_id=artifact_id,
+            status=status,
+        )
+
+    def _put(
+        self,
+        *,
+        project_id: str,
+        run_id: str,
+        artifact_type: str,
+        filename: str,
+        payload: bytes,
+        plugin_id: str,
+        plugin_version: str,
+        media_type: str | None,
+        parent_artifact_ids: list[str] | None,
+        artifact_id: str | None,
+        status: ArtifactStatus,
+    ) -> ArtifactRef:
         safe_name = Path(filename).name or "artifact.txt"
         digest = hashlib.sha256(payload).hexdigest()
         with self.session_factory() as session:

@@ -12,6 +12,7 @@ from pathlib import Path
 class Settings:
     database_url: str
     artifact_root: Path
+    upload_root: Path
     experiment_root: Path
     plugins_dir: Path
     corpus_dir: Path
@@ -31,6 +32,7 @@ def get_settings() -> Settings:
     return Settings(
         database_url=os.environ.get("DATABASE_URL", f"sqlite:///{root / 'data' / 'arp.db'}"),
         artifact_root=Path(os.environ.get("ARTIFACT_ROOT", root / "data" / "artifacts")),
+        upload_root=Path(os.environ.get("UPLOAD_ROOT", root / "data" / "uploads")),
         experiment_root=Path(os.environ.get("EXPERIMENT_ROOT", root / "data" / "experiments")),
         plugins_dir=Path(os.environ.get("PLUGINS_DIR", root / "plugins")),
         corpus_dir=Path(os.environ.get("CORPUS_DIR", root / "corpus")),

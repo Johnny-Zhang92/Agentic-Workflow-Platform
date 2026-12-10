@@ -1,4 +1,4 @@
-﻿export type Project = {
+export type Project = {
   project_id: string;
   name: string;
   idea: string;
@@ -106,6 +106,7 @@ export const api = {
       body: JSON.stringify({ stage, decision, note }),
     }),
   cancelRun: (runId: string) => req<unknown>(`/runs/${runId}/cancel`, { method: "POST" }),
+  retryRun: (runId: string) => req<{ run_id: string; status: string }>(`/runs/${runId}/retry`, { method: "POST" }),
   listEvents: (runId: string, after = 0) => req<EventRow[]>(`/runs/${runId}/events?after=${after}`),
   listArtifacts: (projectId: string) => req<Artifact[]>(`/projects/${projectId}/artifacts`),
   getArtifact: (artifactId: string) => req<Artifact>(`/artifacts/${artifactId}`),
@@ -158,8 +159,20 @@ export type PluginDetail = {
   ui_contributions: Record<string, any>;
 };
 
+export type PluginAction = {
+  id: string;
+  label: string;
+  action_kind: string | null;
+  scope: "workspace" | "editor";
+  available: boolean;
+  endpoint?: string | null;
+  reason?: string;
+};
+
 export const pluginApi = {
   get: (pluginId: string) => req<PluginDetail>(`/plugins/${pluginId}`),
+  listActions: (pluginId: string) =>
+    req<{ plugin_id: string; actions: PluginAction[] }>(`/plugins/${pluginId}/actions`),
   runAction: (
     pluginId: string,
     actionId: string,

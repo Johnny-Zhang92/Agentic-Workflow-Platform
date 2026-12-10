@@ -1,7 +1,7 @@
 plugin_id: arp.review
 display_name: REVIEW Research Plugin
 version: 1.0.0
-plugin_api_version: "0.1"
+plugin_api_version: "0.2"
 description: Multi-reviewer peer review with real revision routing
 entrypoint: plugins.review.plugin:ReviewPlugin
 
@@ -27,6 +27,7 @@ ui_contributions:
     actions:
       - id: resolve_review
         label: 处理审稿意见
+        action_kind: approve_gate
   editor:
     artifact_types:
       - review_report

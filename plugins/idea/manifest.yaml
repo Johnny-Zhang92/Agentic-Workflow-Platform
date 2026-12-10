@@ -1,7 +1,7 @@
 plugin_id: arp.idea
 display_name: IDEA Research Plugin
 version: 1.0.0
-plugin_api_version: "0.1"
+plugin_api_version: "0.2"
 description: Research idea verification and refinement
 entrypoint: plugins.idea.plugin:IdeaPlugin
 
@@ -33,6 +33,7 @@ ui_contributions:
     actions:
       - id: start_idea_audit
         label: 开始 Idea 核查
+        action_kind: start_stage
   editor:
     artifact_types:
       - idea_audit_report

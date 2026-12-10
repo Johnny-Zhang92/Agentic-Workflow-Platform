@@ -1,4 +1,4 @@
-﻿# van Hasselt, Guez & Silver (2016) Deep RL with Double Q-learning
+# van Hasselt, Guez & Silver (2016) Deep RL with Double Q-learning
 
 把 Double Q 思想用到 DQN，在 Atari 上验证过估计问题与改进。
 

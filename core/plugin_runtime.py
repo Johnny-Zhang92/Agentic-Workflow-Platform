@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 import traceback
 from dataclasses import dataclass, field
+from datetime import datetime, timedelta, timezone
 from typing import Any
 
 from core.contracts import (
@@ -22,13 +23,18 @@ from core.db import StageRun, utcnow
 from core.events import EventBus
 from core.model_gateway import ModelGateway
 from core.plugin_registry import LoadedPlugin
+from core.plugin_ports import ArtifactPort, CheckpointPort, EventPort, LiteraturePort, ModelPort
 from core.runner_client import RunnerClient
 from core.settings import Settings
 
 
 @dataclass
 class PluginContext:
-    """平台注入给插件的唯一上下文（插件不得越界访问数据库/文件系统）。"""
+    """平台注入给插件的唯一上下文（插件不得越界访问数据库/文件系统）。
+
+    契约 V0.2 起，插件应通过 5 个 Port 访问能力（`artifacts`/`events`/`models`/
+    `literature`/`checkpoints`）；下方扁平方法保留一个版本作为过渡。
+    """
 
     settings: Settings
     manifest: PluginManifest
@@ -37,16 +43,51 @@ class PluginContext:
     stage: Stage
     action_id: str
     artifact_store: Any
-    events: EventBus
-    models: ModelGateway
+    event_bus: EventBus
+    model_gateway: ModelGateway
     runner: RunnerClient
+    permissions: frozenset[str] = frozenset()
+    deadline_utc: str = ""
     revision_tasks: list[RevisionTask] = field(default_factory=list)
+    cancelled: asyncio.Event = field(default_factory=asyncio.Event)
 
-    # ---------------------------------------------------------------- 服务
+    def __post_init__(self) -> None:
+        if not self.permissions:
+            self.permissions = frozenset(self.manifest.permissions)
+        self._ports = {
+            "artifacts": ArtifactPort(self),
+            "events": EventPort(self),
+            "models": ModelPort(self),
+            "literature": LiteraturePort(self),
+            "checkpoints": CheckpointPort(),
+        }
+
+    # ---------------------------------------------------------------- Ports
+    @property
+    def artifacts(self) -> ArtifactPort:
+        return self._ports["artifacts"]
+
+    @property
+    def events(self) -> EventPort:
+        return self._ports["events"]
+
+    @property
+    def models(self) -> ModelPort:
+        return self._ports["models"]
+
+    @property
+    def literature(self) -> LiteraturePort:
+        return self._ports["literature"]
+
+    @property
+    def checkpoints(self) -> CheckpointPort:
+        return self._ports["checkpoints"]
+
+    # ---------------------------------------------------------------- 服务（过渡期）
     def emit(self, event_type: str, payload: dict | None = None, agent_id: str | None = None) -> None:
         if "event.publish" not in self.manifest.permissions:
             return
-        self.events.emit(
+        self.event_bus.emit(
             event_type,
             project_id=self.project_id,
             run_id=self.run_id,
@@ -84,6 +125,34 @@ class PluginContext:
         )
         return ref
 
+    def put_bytes(
+        self,
+        artifact_type: str,
+        filename: str,
+        data: bytes,
+        *,
+        media_type: str = "application/octet-stream",
+        parent_artifact_ids: list[str] | None = None,
+    ) -> ArtifactRef:
+        if "artifact.write" not in self.manifest.permissions:
+            raise PermissionError(f"{self.manifest.plugin_id} 没有 artifact.write 权限")
+        ref = self.artifact_store.put_bytes(
+            project_id=self.project_id,
+            run_id=self.run_id,
+            artifact_type=artifact_type,
+            filename=filename,
+            content=data,
+            plugin_id=self.manifest.plugin_id,
+            plugin_version=self.manifest.version,
+            media_type=media_type,
+            parent_artifact_ids=parent_artifact_ids,
+        )
+        self.emit(
+            "artifact.created",
+            {"artifact_id": ref.artifact_id, "artifact_type": ref.artifact_type, "version": ref.version},
+        )
+        return ref
+
     def read_text(self, artifact_id: str) -> str:
         if "artifact.read" not in self.manifest.permissions:
             raise PermissionError(f"{self.manifest.plugin_id} 没有 artifact.read 权限")
@@ -95,7 +164,7 @@ class PluginContext:
     def llm(self, prompt: str, *, system: str = "", json_mode: bool = False) -> str:
         if "model.invoke" not in self.manifest.permissions:
             raise PermissionError(f"{self.manifest.plugin_id} 没有 model.invoke 权限")
-        return self.models.complete(prompt, system=system, json_mode=json_mode)
+        return self.model_gateway.complete(prompt, system=system, json_mode=json_mode)
 
     def run_experiment(self, spec) -> ExperimentResult:
         if "experiment.execute" not in self.manifest.permissions:
@@ -196,6 +265,8 @@ class PluginRuntime:
             parameters=parameters or {},
             revision_tasks=revision_tasks or [],
         )
+        timeout = int(manifest.timeouts.get("default_seconds", request.timeout_seconds))
+        deadline = datetime.now(timezone.utc) + timedelta(seconds=timeout)
         context = PluginContext(
             settings=self.settings,
             manifest=manifest,
@@ -204,13 +275,14 @@ class PluginRuntime:
             stage=stage,
             action_id=action_id,
             artifact_store=self.artifact_store,
-            events=self.events,
-            models=self.models,
+            event_bus=self.events,
+            model_gateway=self.models,
             runner=self.runner,
+            permissions=frozenset(manifest.permissions),
+            deadline_utc=deadline.isoformat(timespec="seconds"),
             revision_tasks=revision_tasks or [],
         )
 
-        timeout = int(manifest.timeouts.get("default_seconds", request.timeout_seconds))
         try:
             result = asyncio.run(asyncio.wait_for(loaded.instance.run(request, context), timeout=timeout))
             self._validate(result, request)

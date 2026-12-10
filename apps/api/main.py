@@ -5,21 +5,32 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import re
 import time
 from pathlib import Path
 
-from fastapi import FastAPI, HTTPException, Query, Request
+from fastapi import FastAPI, File, HTTPException, Query, Request, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import HTMLResponse, PlainTextResponse, StreamingResponse
+from fastapi.responses import HTMLResponse, PlainTextResponse, Response, StreamingResponse
 from pydantic import BaseModel, Field
 from sqlalchemy import select
 
 from core.artifact_store import ArtifactStore
 from core.contracts import PLUGIN_IDS, ArtifactStatus
 from core.contracts import new_id
-from core.db import Approval, ArtifactRow, Project, RevisionRow, Run, StageRun, make_session_factory, utcnow
+from core.db import (
+    Approval,
+    ArtifactRow,
+    Project,
+    RevisionRow,
+    Run,
+    StageRun,
+    UploadedFile,
+    make_session_factory,
+    utcnow,
+)
 from core.events import EventBus
 from core.model_gateway import ModelGateway
 from core.orchestrator import ResearchOrchestrator
@@ -51,6 +62,9 @@ app.add_middleware(
 def _startup() -> None:
     registry.load_all()
     Path(settings.artifact_root).mkdir(parents=True, exist_ok=True)
+    recovered = orchestrator.recover_orphans()
+    if recovered:
+        print(f"[startup] recovered {recovered} orphaned run(s) -> FAILED_RETRYABLE", flush=True)
 
 
 # --------------------------------------------------------------------- 模型
@@ -208,20 +222,40 @@ def list_approvals(run_id: str) -> list[dict]:
         ]
 
 
+@app.post("/api/v1/runs/{run_id}/pause")
+def pause_run(run_id: str) -> dict:
+    """暂停运行（契约 §12：记录 paused_from）。"""
+    try:
+        return orchestrator.pause(run_id)
+    except Exception as exc:  # noqa: BLE001
+        raise HTTPException(400, str(exc)) from exc
+
+
+@app.post("/api/v1/runs/{run_id}/resume")
+def resume_run(run_id: str) -> dict:
+    """恢复到 paused_from（契约 §12）。"""
+    try:
+        return orchestrator.resume(run_id)
+    except Exception as exc:  # noqa: BLE001
+        raise HTTPException(400, str(exc)) from exc
+
+
+@app.post("/api/v1/runs/{run_id}/retry")
+def retry_run(run_id: str) -> dict:
+    """FAILED_RETRYABLE → 从失败阶段重跑，最多 3 次（契约 §12）。"""
+    try:
+        return orchestrator.retry(run_id)
+    except Exception as exc:  # noqa: BLE001
+        raise HTTPException(400, str(exc)) from exc
+
+
 @app.post("/api/v1/runs/{run_id}/cancel")
 def cancel_run(run_id: str) -> dict:
-    with SessionLocal() as session:
-        run = session.get(Run, run_id)
-        if run is None:
-            raise HTTPException(404, "运行不存在")
-        run.status = "CANCELLED"
-        run.updated_at = utcnow()
-        project = session.get(Project, run.project_id)
-        if project:
-            project.status = "CANCELLED"
-        session.commit()
-    events.emit("run.failed", project_id=run.project_id, run_id=run_id, payload={"reason": "user cancelled"})
-    return {"run_id": run_id, "status": "CANCELLED"}
+    """协作式取消：置位信号，执行线程在下一个阶段边界停止。"""
+    try:
+        return orchestrator.cancel(run_id)
+    except Exception as exc:  # noqa: BLE001
+        raise HTTPException(400, str(exc)) from exc
 
 
 # --------------------------------------------------------------------- 事件 / SSE
@@ -247,6 +281,95 @@ def stream_events(run_id: str, request: Request):
 
 
 # --------------------------------------------------------------------- Artifact
+@app.post("/api/v1/projects/{project_id}/uploads")
+async def upload_project_file(project_id: str, file: UploadFile = File(...)) -> dict:
+    """上传研究材料（契约 §9.3）；落盘 + 记录哈希，不进 Artifact Store。"""
+    with SessionLocal() as session:
+        if session.get(Project, project_id) is None:
+            raise HTTPException(404, "项目不存在")
+    data = await file.read()
+    if not data:
+        raise HTTPException(400, "空文件")
+    digest = hashlib.sha256(data).hexdigest()
+    upload_id = new_id("upl")
+    safe_name = Path(file.filename or "upload.bin").name
+    relative = f"{project_id}/{upload_id}/{safe_name}"
+    target = Path(settings.upload_root) / relative
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_bytes(data)
+    media = file.content_type or "application/octet-stream"
+    with SessionLocal() as session:
+        session.add(
+            UploadedFile(
+                upload_id=upload_id,
+                project_id=project_id,
+                filename=safe_name,
+                relative_path=relative,
+                sha256=digest,
+                size_bytes=len(data),
+                media_type=media,
+                created_at=utcnow(),
+            )
+        )
+        session.commit()
+    return {
+        "upload_id": upload_id,
+        "filename": safe_name,
+        "size_bytes": len(data),
+        "sha256": digest,
+        "media_type": media,
+    }
+
+
+@app.get("/api/v1/projects/{project_id}/uploads")
+def list_project_uploads(project_id: str) -> list[dict]:
+    with SessionLocal() as session:
+        rows = session.scalars(
+            select(UploadedFile)
+            .where(UploadedFile.project_id == project_id)
+            .order_by(UploadedFile.created_at)
+        ).all()
+    return [
+        {
+            "upload_id": row.upload_id,
+            "filename": row.filename,
+            "size_bytes": row.size_bytes,
+            "sha256": row.sha256,
+            "media_type": row.media_type,
+            "created_at": row.created_at,
+        }
+        for row in rows
+    ]
+
+
+@app.get("/api/v1/projects/{project_id}/export")
+def export_project(project_id: str, format: str = Query("md")) -> Response:
+    """导出 Markdown（契约 §9.3）；V0.2 只保证 md。"""
+    if format.lower() != "md":
+        raise HTTPException(400, "V0.2 仅支持 format=md")
+    rows = artifacts.list_for_project(project_id)
+    if not rows:
+        raise HTTPException(409, "项目暂无产物可导出")
+    ordered = sorted(
+        rows, key=lambda row: (row.artifact_type != "manuscript", row.artifact_type, row.version)
+    )
+    chunks: list[str] = []
+    for row in ordered:
+        try:
+            body = artifacts.read_text(row)
+        except Exception:  # noqa: BLE001
+            continue
+        chunks.append(f"## {row.artifact_type} · v{row.version}\n\n{body}")
+    if not chunks:
+        raise HTTPException(409, "产物内容为空")
+    text = f"# {project_id}\n\n" + "\n\n---\n\n".join(chunks) + "\n"
+    return Response(
+        content=text,
+        media_type="text/markdown; charset=utf-8",
+        headers={"Content-Disposition": f'attachment; filename="{project_id}.md"'},
+    )
+
+
 @app.get("/api/v1/projects/{project_id}/artifacts")
 def list_artifacts(project_id: str) -> list[dict]:
     rows = artifacts.list_for_project(project_id)
@@ -518,6 +641,134 @@ def _require_run(project_id: str, run_id: str | None) -> Run:
     return run
 
 
+ACTION_KINDS: dict[str, dict] = {
+    "start_stage": {"available": True, "endpoint": "POST /api/v1/projects/{project_id}/runs"},
+    "approve_gate": {"available": True, "endpoint": "POST /api/v1/runs/{run_id}/approvals"},
+    "reject_gate": {"available": True, "endpoint": "POST /api/v1/runs/{run_id}/approvals"},
+    "request_revision": {
+        "available": True,
+        "endpoint": "POST /api/v1/artifacts/{artifact_id}/rewrite",
+    },
+    "rerun_experiment": {
+        "available": False,
+        "endpoint": None,
+        "reason": "V0.2 尚未实现实验重跑端点（D-11）",
+    },
+    "export": {
+        "available": False,
+        "endpoint": None,
+        "reason": "V0.2 仅规划 Markdown 导出，端点待补（D-11）",
+    },
+}
+
+
+def _declared_actions(manifest) -> list[dict]:
+    """把 Manifest 的 workspace/editor actions 归一化成可枚举的列表。"""
+    ui = manifest.ui_contributions or {}
+    items: list[dict] = []
+    for scope in ("workspace", "editor"):
+        for raw in (ui.get(scope) or {}).get("actions") or []:
+            if isinstance(raw, dict):
+                items.append(
+                    {
+                        "id": str(raw.get("id") or ""),
+                        "label": str(raw.get("label") or raw.get("id") or ""),
+                        "action_kind": raw.get("action_kind"),
+                        "scope": scope,
+                    }
+                )
+            else:
+                items.append({"id": str(raw), "label": str(raw), "action_kind": None, "scope": scope})
+    return items
+
+
+@app.get("/api/v1/plugins/{plugin_id}/actions")
+def list_plugin_actions(plugin_id: str) -> dict:
+    """契约 §6.3：列出插件声明的受控 action 及其可用性。"""
+    try:
+        loaded = registry.get(plugin_id)
+    except KeyError as exc:
+        raise HTTPException(404, str(exc)) from exc
+    actions: list[dict] = []
+    for item in _declared_actions(loaded.manifest):
+        spec = ACTION_KINDS.get(
+            str(item.get("action_kind")),
+            {
+                "available": False,
+                "endpoint": None,
+                "reason": "未声明 action_kind（契约 §6.3 要求）",
+            },
+        )
+        actions.append({**item, **spec})
+    return {"plugin_id": plugin_id, "actions": actions}
+
+
+SCHEMA_ALLOWED_TYPES = {"string", "number", "integer", "boolean", "array", "null"}
+
+
+def _resolve_schema(manifest, schema_name: str):
+    """先查 core.contracts，再查插件包内的 schemas 模块（契约 §6.4）。"""
+    import importlib
+
+    import core.contracts as contracts
+
+    if hasattr(contracts, schema_name):
+        return getattr(contracts, schema_name)
+    module = manifest.entrypoint.split(":", 1)[0]
+    if module.endswith(".plugin"):
+        module = module[: -len(".plugin")] + ".schemas"
+    try:
+        mod = importlib.import_module(module)
+    except Exception:  # noqa: BLE001
+        return None
+    return getattr(mod, schema_name, None)
+
+
+def _unsupported_schema_fields(schema: dict) -> list[str]:
+    """只允许 string/number/integer/boolean/enum 与 primitive 数组（契约 §6.4）。"""
+    bad: list[str] = []
+    defs = schema.get("$defs", {})
+    for name, prop in (schema.get("properties") or {}).items():
+        if not isinstance(prop, dict):
+            bad.append(f"{name}:非对象定义")
+            continue
+        if "$ref" in prop:
+            target = defs.get(str(prop["$ref"]).split("/")[-1], {})
+            if target.get("type") == "object" or "properties" in target:
+                bad.append(f"{name}:嵌套对象")
+            continue
+        kind = prop.get("type")
+        if kind == "object" or "properties" in prop:
+            bad.append(f"{name}:嵌套对象")
+        elif kind == "array":
+            items = prop.get("items") or {}
+            item_kind = items.get("type")
+            if item_kind == "object" or "properties" in items:
+                bad.append(f"{name}:对象数组")
+            elif item_kind not in (SCHEMA_ALLOWED_TYPES - {"array"}):
+                bad.append(f"{name}:数组元素类型 {item_kind}")
+        elif kind not in SCHEMA_ALLOWED_TYPES:
+            bad.append(f"{name}:{kind}")
+    return bad
+
+
+@app.get("/api/v1/plugins/{plugin_id}/schemas/{schema_name}")
+def plugin_schema(plugin_id: str, schema_name: str) -> dict:
+    """契约 §6.4：导出 Pydantic JSON Schema，仅支持受控子集。"""
+    try:
+        loaded = registry.get(plugin_id)
+    except KeyError as exc:
+        raise HTTPException(404, str(exc)) from exc
+    model = _resolve_schema(loaded.manifest, schema_name)
+    if model is None or not hasattr(model, "model_json_schema"):
+        raise HTTPException(404, f"未找到 Schema：{schema_name}")
+    schema = model.model_json_schema()
+    bad = _unsupported_schema_fields(schema)
+    if bad:
+        raise HTTPException(422, f"Schema 含不受支持的字段：{bad}")
+    return {"plugin_id": plugin_id, "schema_name": schema_name, "schema": schema}
+
+
 @app.post("/api/v1/plugins/{plugin_id}/actions/{action_id}")
 def invoke_plugin_action(plugin_id: str, action_id: str, payload: PluginActionIn) -> dict:
     """执行 Manifest 中声明的 UI action；未实现的 action 明确返回 409/501。"""
@@ -529,13 +780,11 @@ def invoke_plugin_action(plugin_id: str, action_id: str, payload: PluginActionIn
         if session.get(Project, payload.project_id) is None:
             raise HTTPException(404, "项目不存在")
 
-    ui = loaded.manifest.ui_contributions or {}
-    declared: list[str] = []
-    for scope in ("workspace", "editor"):
-        for item in (ui.get(scope, {}) or {}).get("actions", []) or []:
-            declared.append(str(item.get("id") if isinstance(item, dict) else item))
+    declared_actions = _declared_actions(loaded.manifest)
+    declared: list[str] = [item["id"] for item in declared_actions]
     if action_id not in declared:
         raise HTTPException(400, f"插件 {plugin_id} 未声明 action：{action_id}；已声明 {declared}")
+    kind = next((item.get("action_kind") for item in declared_actions if item["id"] == action_id), None)
 
     detail: dict = {}
     try:
@@ -598,6 +847,22 @@ def invoke_plugin_action(plugin_id: str, action_id: str, payload: PluginActionIn
                 raise HTTPException(409, "审稿/返工仍在进行，请等待平台完成本轮处理")
             else:
                 raise HTTPException(409, f"当前状态 {run.status} 无需处理审稿意见")
+        elif kind in {"approve_gate", "reject_gate"}:
+            run = _require_run(payload.project_id, payload.run_id)
+            stage = str(payload.parameters.get("stage") or run.current_stage or "")
+            if not stage:
+                raise HTTPException(409, "无法确定要处理的门禁阶段")
+            decision = "approve" if kind == "approve_gate" else "reject"
+            orchestrator.approve(run.id, stage, decision, payload.note)
+            detail = {"run_id": run.id, "detail": f"{stage} 门禁已{('批准' if decision == 'approve' else '驳回')}"}
+        elif kind == "start_stage":
+            run = _latest_run(payload.project_id)
+            if run and run.status not in {"COMPLETED", "CANCELLED", "FAILED_TERMINAL"}:
+                raise HTTPException(409, f"项目已有进行中的运行：{run.status}")
+            run_id = orchestrator.start(payload.project_id)
+            detail = {"run_id": run_id, "detail": "已按插件声明的 action_kind=start_stage 启动流程"}
+        elif kind in {"rerun_experiment", "export"}:
+            raise HTTPException(501, ACTION_KINDS[str(kind)]["reason"])
         else:
             raise HTTPException(501, f"action {action_id} 已在 Manifest 声明，但 V0.1 尚未实现")
     except HTTPException:

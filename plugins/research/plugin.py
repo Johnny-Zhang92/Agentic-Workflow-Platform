@@ -41,9 +41,6 @@ class ResearchPlugin:
     async def health_check(self) -> HealthStatus:
         return HealthStatus(healthy=True, detail="research plugin ready")
 
-    async def resume(self, checkpoint, context) -> PluginResult:  # noqa: ARG002
-        raise NotImplementedError
-
     async def cancel(self, action_id: str) -> None:  # noqa: ARG002
         return None
 

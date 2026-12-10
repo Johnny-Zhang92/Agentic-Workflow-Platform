@@ -1,7 +1,7 @@
 plugin_id: arp.research
 display_name: RESEARCH Research Plugin
 version: 1.0.0
-plugin_api_version: "0.1"
+plugin_api_version: "0.2"
 description: Research planning, method design and experiment execution
 entrypoint: plugins.research.plugin:ResearchPlugin
 
@@ -30,8 +30,10 @@ ui_contributions:
     actions:
       - id: approve_experiment_plan
         label: 确认实验方案
+        action_kind: approve_gate
       - id: start_experiment
         label: 开始实验
+        action_kind: start_stage
   editor:
     artifact_types:
       - experiment_protocol

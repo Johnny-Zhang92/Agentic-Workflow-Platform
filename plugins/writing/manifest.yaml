@@ -1,7 +1,7 @@
 plugin_id: arp.writing
 display_name: WRITING Research Plugin
 version: 1.0.0
-plugin_api_version: "0.1"
+plugin_api_version: "0.2"
 description: Evidence-traceable manuscript generation
 entrypoint: plugins.writing.plugin:WritingPlugin
 
@@ -30,6 +30,7 @@ ui_contributions:
     actions:
       - id: request_revision
         label: 要求定向修改
+        action_kind: request_revision
   editor:
     artifact_types:
       - manuscript

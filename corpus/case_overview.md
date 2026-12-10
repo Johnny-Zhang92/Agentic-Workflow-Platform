@@ -1,4 +1,4 @@
-﻿# ARP-CASE-001 总览
+# ARP-CASE-001 总览
 
 研究问题：动作价值估计有随机误差时，max 运算产生多大正偏差？如何影响 Q-learning 决策？Double Q-learning 能缓解多少？
 
