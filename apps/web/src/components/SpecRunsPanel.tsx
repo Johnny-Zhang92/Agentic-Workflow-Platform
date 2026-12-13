@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Check, Flag, GitBranch, Loader2, Play, Workflow, X } from "lucide-react";
+import { Check, FileText, Flag, GitBranch, Loader2, Play, Workflow, X } from "lucide-react";
 import { EventRow, WorkflowRun, WorkflowSpecSummary, workflowApi } from "../api";
 import { Badge, Button, Card, CardContent } from "./ui";
 import { cn } from "../lib/utils";
@@ -42,15 +42,18 @@ function layers(nodes: { id: string }[], edges: { source: string; target: string
 export function SpecRunsPanel({
   projectId,
   defaultIdea,
+  onOpenArtifact,
 }: {
   projectId: string;
   defaultIdea: string;
+  onOpenArtifact: (artifactId: string) => void;
 }) {
   const [specs, setSpecs] = useState<WorkflowSpecSummary[]>([]);
   const [specId, setSpecId] = useState("");
   const [idea, setIdea] = useState(defaultIdea);
   const [run, setRun] = useState<WorkflowRun | null>(null);
   const [states, setStates] = useState<Record<string, NodeState>>({});
+  const [artifacts, setArtifacts] = useState<{ id: string; type: string }[]>([]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [live, setLive] = useState(false);
@@ -111,6 +114,15 @@ export function SpecRunsPanel({
           setStates((prev) => ({ ...prev, [nodeId]: "WAITING" }));
         } else if (event.event_type === "approval.resolved" && nodeId) {
           setStates((prev) => ({ ...prev, [nodeId]: "RUNNING" }));
+        } else if (event.event_type === "artifact.created") {
+          const artifactId = String(payload.artifact_id ?? "");
+          if (artifactId) {
+            setArtifacts((prev) =>
+              prev.some((item) => item.id === artifactId)
+                ? prev
+                : [...prev, { id: artifactId, type: String(payload.artifact_type ?? "artifact") }],
+            );
+          }
         }
         if (["run.completed", "run.failed", "approval.required"].includes(event.event_type)) {
           void workflowApi.get(runningId).then(applyRun).catch(() => undefined);
@@ -134,6 +146,7 @@ export function SpecRunsPanel({
     setBusy(true);
     setError("");
     setStates({});
+    setArtifacts([]);
     try {
       const created = await workflowApi.start(projectId, { spec_id: spec.id, input: { idea: idea.trim() } });
       applyRun(created);
@@ -274,6 +287,21 @@ export function SpecRunsPanel({
             <div className="mt-1 line-clamp-4 text-[11px] leading-5 text-muted-foreground">
               {String((run.output as Record<string, unknown>)?.text ?? JSON.stringify(run.output)).slice(0, 400)}
             </div>
+            {artifacts.length > 0 && (
+              <div className="mt-2 flex flex-wrap gap-2">
+                {artifacts.map((item) => (
+                  <button
+                    key={item.id}
+                    onClick={() => onOpenArtifact(item.id)}
+                    className="inline-flex items-center gap-1 rounded border border-violet-500/30 bg-violet-500/10 px-2 py-1 text-[11px] text-violet-200 hover:underline"
+                  >
+                    <FileText className="h-3 w-3" />
+                    {item.type}
+                    <span className="mono text-[9.5px] opacity-70">{item.id}</span>
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
         )}
         {run?.status === "FAILED" && <p className="mt-2 text-[11px] text-destructive">{run.error}</p>}

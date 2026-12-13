@@ -216,7 +216,11 @@ export function Workspace({
         className="flex-1 overflow-y-auto"
       >
         <div className="mx-auto max-w-4xl px-6 py-5">
-          <SpecRunsPanel projectId={project.project_id} defaultIdea={project.idea} />
+          <SpecRunsPanel
+            projectId={project.project_id}
+            defaultIdea={project.idea}
+            onOpenArtifact={(artifactId) => onEditor(artifactId)}
+          />
           <MafPanel
             projectId={project.project_id}
             defaultIdea={project.idea}

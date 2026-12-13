@@ -65,6 +65,7 @@ run_manager = WorkflowRunManager(
     events,
     checkpoint_root=Path(settings.artifact_root).parent / "checkpoints",
     handlers_for=lambda spec: build_spec_handlers(spec, models),
+    artifact_store=artifacts,
 )
 spec_registry = SpecRegistry(SessionLocal)
 

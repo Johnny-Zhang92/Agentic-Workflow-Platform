@@ -61,6 +61,7 @@ DEMO_SPEC: dict[str, Any] = {
             "config": {
                 "task": "把三份并行意见合并成一份方案",
                 "instructions": "你是综合执笔人，输出 3-5 句可执行方案。",
+                "artifact": {"type": "idea_brief", "filename": "idea-brief.md", "section": "研究方案"},
             },
         },
         {
@@ -97,21 +98,28 @@ class SpecRegistry:
         self.session_factory = session_factory
 
     def seed_demo(self) -> None:
-        """首次启动时登记一个可直接运行的示例流程。"""
+        """登记/刷新默认示例流程（已存在且内容一致时保持不动）。"""
         with self.session_factory() as session:
-            if session.get(WorkflowSpecRow, DEMO_SPEC["id"]) is not None:
-                return
-            session.add(
-                WorkflowSpecRow(
-                    id=DEMO_SPEC["id"],
-                    name=DEMO_SPEC["name"],
-                    version=DEMO_SPEC["version"],
-                    spec_json=DEMO_SPEC,
-                    created_at=utcnow(),
-                    updated_at=utcnow(),
+            row = session.get(WorkflowSpecRow, DEMO_SPEC["id"])
+            if row is None:
+                session.add(
+                    WorkflowSpecRow(
+                        id=DEMO_SPEC["id"],
+                        name=DEMO_SPEC["name"],
+                        version=DEMO_SPEC["version"],
+                        spec_json=DEMO_SPEC,
+                        created_at=utcnow(),
+                        updated_at=utcnow(),
+                    )
                 )
-            )
-            session.commit()
+                session.commit()
+                return
+            if row.spec_json != DEMO_SPEC:
+                row.name = DEMO_SPEC["name"]
+                row.version = DEMO_SPEC["version"]
+                row.spec_json = DEMO_SPEC
+                row.updated_at = utcnow()
+                session.commit()
 
     def list(self) -> list[dict[str, Any]]:
         with self.session_factory() as session:

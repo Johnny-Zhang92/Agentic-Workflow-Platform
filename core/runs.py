@@ -11,6 +11,7 @@
 from __future__ import annotations
 
 import asyncio
+import json
 import threading
 from collections.abc import Callable, Mapping
 from pathlib import Path
@@ -52,11 +53,13 @@ class WorkflowRunManager:
         *,
         checkpoint_root: Path,
         handlers_for: HandlersFor,
+        artifact_store: Any | None = None,
     ) -> None:
         self.session_factory = session_factory
         self.events = events
         self.checkpoint_root = Path(checkpoint_root)
         self.handlers_for = handlers_for
+        self.artifact_store = artifact_store
         self.checkpoint_root.mkdir(parents=True, exist_ok=True)
 
     # ------------------------------------------------------------------ 对外
@@ -160,7 +163,7 @@ class WorkflowRunManager:
         spec = WorkflowSpec.model_validate(row.spec_json)
         handlers = dict(self.handlers_for(spec))
 
-        sink = lambda event: self._on_sink(run_id, row.project_id, event)  # noqa: E731
+        sink = lambda event: self._on_sink(run_id, row.project_id, spec, event)  # noqa: E731
         workflow = compile_workflow(
             spec,
             handlers,
@@ -222,12 +225,22 @@ class WorkflowRunManager:
         )
 
     # ------------------------------------------------------------------ 内部
-    def _on_sink(self, run_id: str, project_id: str, event: dict[str, Any]) -> None:
-        mapping = _SINK_TO_EVENT.get(str(event.get("type")))
+    def _on_sink(self, run_id: str, project_id: str, spec: WorkflowSpec, event: dict[str, Any]) -> None:
+        kind = str(event.get("type"))
+        mapping = _SINK_TO_EVENT.get(kind)
         if mapping is None:
             return
         node_id = str(event.get("node_id", ""))
-        payload = {key: value for key, value in event.items() if key not in {"type", "node_id"}}
+
+        if kind == "node.completed":
+            self._maybe_write_artifact(run_id, project_id, spec, event)
+
+        # result 只在平台内部用于产物落库，不进事件流
+        payload = {
+            key: value
+            for key, value in event.items()
+            if key not in {"type", "node_id", "result"}
+        }
         payload["node_id"] = node_id
         self.events.emit(
             mapping,
@@ -235,6 +248,45 @@ class WorkflowRunManager:
             run_id=run_id,
             stage=str(event.get("kind", ""))[:20] or "WORKFLOW",
             payload=payload,
+        )
+
+    def _maybe_write_artifact(
+        self, run_id: str, project_id: str, spec: WorkflowSpec, event: dict[str, Any]
+    ) -> None:
+        """节点声明了 `config.artifact` 时，把它产出的文本写成平台产物。"""
+        if self.artifact_store is None:
+            return
+        node_id = str(event.get("node_id", ""))
+        node = next((item for item in spec.nodes if item.id == node_id), None)
+        if node is None:
+            return
+        config = (node.config or {}).get("artifact")
+        if not isinstance(config, dict):
+            return
+        result = event.get("result") or {}
+        text = result.get("text") if isinstance(result, dict) else None
+        body = f"# {node.title or node.id}\n\n## {config.get('section') or '内容'}\n\n{text or json.dumps(result, ensure_ascii=False)}\n"
+        ref = self.artifact_store.put_text(
+            project_id=project_id,
+            run_id=run_id,
+            artifact_type=str(config.get("type") or "workflow_output"),
+            filename=str(config.get("filename") or "workflow-output.md"),
+            content=body,
+            plugin_id="arp.workflow",
+            plugin_version=spec.version,
+            media_type="text/markdown",
+        )
+        self.events.emit(
+            "artifact.created",
+            project_id=project_id,
+            run_id=run_id,
+            stage="WORKFLOW",
+            payload={
+                "artifact_id": ref.artifact_id,
+                "artifact_type": ref.artifact_type,
+                "version": ref.version,
+                "node_id": node.id,
+            },
         )
 
     def _storage(self, run_id: str):

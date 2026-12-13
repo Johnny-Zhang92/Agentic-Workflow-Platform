@@ -63,7 +63,7 @@ class _NodeExecutor(Executor):
         except Exception as exc:  # noqa: BLE001
             _emit(self._sink, "node.failed", self._node, error=f"{type(exc).__name__}: {exc}"[:300])
             raise
-        _emit(self._sink, "node.completed", self._node)
+        _emit(self._sink, "node.completed", self._node, result=result)
         if result is None:
             return
         if self._terminal:
@@ -90,7 +90,7 @@ class _FanInExecutor(Executor):
         except Exception as exc:  # noqa: BLE001
             _emit(self._sink, "node.failed", self._node, error=f"{type(exc).__name__}: {exc}"[:300])
             raise
-        _emit(self._sink, "node.completed", self._node, inputs=len(messages))
+        _emit(self._sink, "node.completed", self._node, inputs=len(messages), result=result)
         if result is None:
             return
         if self._terminal:

@@ -124,3 +124,75 @@ def test_gate_without_handler_is_allowed():
 
 def test_gate_rejected_is_a_runtime_error():
     assert issubclass(GateRejected, RuntimeError)
+
+
+class _FakeArtifactStore:
+    def __init__(self) -> None:
+        self.written: list[dict] = []
+
+    def put_text(self, **kwargs):
+        from types import SimpleNamespace
+
+        self.written.append(kwargs)
+        return SimpleNamespace(
+            artifact_id=f"art_fake{len(self.written)}",
+            artifact_type=kwargs["artifact_type"],
+            version=1,
+        )
+
+
+def test_node_with_artifact_config_writes_artifact(tmp_path: Path):
+    store = _FakeArtifactStore()
+    session_factory = make_session_factory(f"sqlite:///{tmp_path / 'art.db'}")
+    events = EventBus(session_factory)
+    manager = WorkflowRunManager(
+        session_factory,
+        events,
+        checkpoint_root=tmp_path / "checkpoints",
+        handlers_for=_handlers,
+        artifact_store=store,
+    )
+
+    spec = WorkflowSpec(
+        id="wf.artifact",
+        nodes=[
+            NodeSpec(id="draft", kind=NodeKind.AGENT),
+            NodeSpec(
+                id="write",
+                kind=NodeKind.AGENT,
+                title="写简报",
+                config={"artifact": {"type": "idea_brief", "filename": "idea-brief.md"}},
+            ),
+        ],
+        edges=[EdgeSpec(source="draft", target="write")],
+    )
+
+    def handlers(_spec: WorkflowSpec) -> dict:
+        async def draft(message: dict, node: NodeSpec) -> dict:
+            return {"plan": "x"}
+
+        async def write(message: dict, node: NodeSpec) -> dict:
+            return {"text": "这是一份简报正文。"}
+
+        return {"draft": draft, "write": write}
+
+    manager.handlers_for = handlers
+    run = manager.start("proj_art", spec, {})
+    done = _wait_status(manager, run["run_id"], {"COMPLETED"})
+
+    assert done["status"] == "COMPLETED"
+    assert len(store.written) == 1
+    written = store.written[0]
+    assert written["artifact_type"] == "idea_brief"
+    assert written["filename"] == "idea-brief.md"
+    assert "## 内容" in written["content"]
+    assert "这是一份简报正文。" in written["content"]
+    assert written["plugin_id"] == "arp.workflow"
+
+    rows = events.list_for_run(run["run_id"])
+    created = [row for row in rows if row["event_type"] == "artifact.created"]
+    assert created and created[0]["payload"]["artifact_id"] == "art_fake1"
+
+    # 节点结果不该进事件流
+    completed = [row for row in rows if row["event_type"] == "stage.completed"]
+    assert completed and all("result" not in row["payload"] for row in completed)
