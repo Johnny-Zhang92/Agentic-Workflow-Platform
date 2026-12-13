@@ -235,6 +235,19 @@ class MafRunRow(Base):
     updated_at: Mapped[str] = mapped_column(String(40), default=utcnow)
 
 
+class WorkflowSpecRow(Base):
+    """已注册的工作流 Spec（版本化，可作为模板被实例化）。"""
+
+    __tablename__ = "workflow_specs"
+
+    id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    name: Mapped[str] = mapped_column(String(200), default="")
+    version: Mapped[str] = mapped_column(String(32), default="1.0.0")
+    spec_json: Mapped[dict[str, Any]] = mapped_column(JSON, default=dict)
+    created_at: Mapped[str] = mapped_column(String(40), default=utcnow)
+    updated_at: Mapped[str] = mapped_column(String(40), default=utcnow)
+
+
 class WorkflowRunRow(Base):
     """按 Workflow Spec 执行的一次运行（Phase 1 起的主线运行表）。"""
 

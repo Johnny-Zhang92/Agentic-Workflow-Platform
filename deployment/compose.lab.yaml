@@ -1,9 +1,12 @@
-# 本机（lab）部署覆盖：Web 绑定到所有网卡，供 LAN / Tailscale 直连；
-# 仓库默认仍绑定 127.0.0.1。
+# 本机（lab）部署覆盖：
+# - Web 绑定到所有网卡，供 LAN / Tailscale 直连（仓库默认是 127.0.0.1）
+# - 挂载 htpasswd，便于后续启用 basic auth
+# Compose 对 ports 是"追加"语义，必须用 !override 才会替换基础文件里的端口。
+#
 # 启动：docker compose --env-file .env -f deployment/compose.yaml -f deployment/compose.lab.yaml up -d
 services:
   web:
+    ports: !override
+      - "8000:80"
     volumes:
       - ./htpasswd:/etc/nginx/.htpasswd:ro
-    ports:
-      - "8000:80"

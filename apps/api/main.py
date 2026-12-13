@@ -41,6 +41,7 @@ from core.runner_client import RunnerClient
 from core.runs import RunManagerError, WorkflowRunManager
 from core.settings import get_settings
 from core.spec_handlers import build_handlers as build_spec_handlers
+from core.spec_registry import SpecRegistry
 from core.workflow_spec import WorkflowSpec
 
 settings = get_settings()
@@ -65,6 +66,7 @@ run_manager = WorkflowRunManager(
     checkpoint_root=Path(settings.artifact_root).parent / "checkpoints",
     handlers_for=lambda spec: build_spec_handlers(spec, models),
 )
+spec_registry = SpecRegistry(SessionLocal)
 
 app = FastAPI(title="ARP-Lite Platform", version="0.1.0")
 app.add_middleware(
@@ -78,6 +80,7 @@ app.add_middleware(
 @app.on_event("startup")
 def _startup() -> None:
     registry.load_all()
+    spec_registry.seed_demo()
     Path(settings.artifact_root).mkdir(parents=True, exist_ok=True)
     recovered = orchestrator.recover_orphans()
     if recovered:
@@ -323,9 +326,37 @@ def get_maf_run(maf_run_id: str) -> dict:
     return run
 
 
+# --------------------------------------------------------------------- Workflow Spec Registry
+class WorkflowSpecIn(BaseModel):
+    spec: dict
+
+
+@app.get("/api/v1/workflow-specs")
+def list_workflow_specs() -> list[dict]:
+    return spec_registry.list()
+
+
+@app.get("/api/v1/workflow-specs/{spec_id}")
+def get_workflow_spec(spec_id: str) -> dict:
+    spec = spec_registry.get(spec_id)
+    if spec is None:
+        raise HTTPException(404, "Workflow Spec 不存在")
+    return spec
+
+
+@app.post("/api/v1/workflow-specs")
+def upsert_workflow_spec(payload: WorkflowSpecIn) -> dict:
+    try:
+        spec = WorkflowSpec.model_validate(payload.spec)
+    except Exception as exc:  # noqa: BLE001
+        raise HTTPException(400, f"Workflow Spec 非法：{exc}") from exc
+    return spec_registry.upsert(spec)
+
+
 # --------------------------------------------------------------------- Workflow Spec 运行
 class WorkflowRunIn(BaseModel):
-    spec: dict
+    spec: dict | None = None
+    spec_id: str | None = None
     input: dict = Field(default_factory=dict)
 
 
@@ -341,8 +372,18 @@ def start_workflow_run(project_id: str, payload: WorkflowRunIn) -> dict:
     with SessionLocal() as session:
         if session.get(Project, project_id) is None:
             raise HTTPException(404, "项目不存在")
+    raw: dict
+    if payload.spec is not None:
+        raw = payload.spec
+    elif payload.spec_id:
+        stored = spec_registry.get(payload.spec_id)
+        if stored is None:
+            raise HTTPException(404, f"Workflow Spec 不存在：{payload.spec_id}")
+        raw = stored["spec"]
+    else:
+        raise HTTPException(400, "需要 spec 或 spec_id")
     try:
-        spec = WorkflowSpec.model_validate(payload.spec)
+        spec = WorkflowSpec.model_validate(raw)
     except Exception as exc:  # noqa: BLE001
         raise HTTPException(400, f"Workflow Spec 非法：{exc}") from exc
     try:

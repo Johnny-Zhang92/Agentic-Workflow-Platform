@@ -17,6 +17,7 @@ import {
 import { api, AWAITING, EventRow, ProjectDetail, Run, STAGE_LABELS } from "../api";
 import { MafPanel } from "../components/MafPanel";
 import { PluginActions } from "../components/PluginActions";
+import { SpecRunsPanel } from "../components/SpecRunsPanel";
 import {
   Badge,
   Button,
@@ -215,6 +216,7 @@ export function Workspace({
         className="flex-1 overflow-y-auto"
       >
         <div className="mx-auto max-w-4xl px-6 py-5">
+          <SpecRunsPanel projectId={project.project_id} defaultIdea={project.idea} />
           <MafPanel
             projectId={project.project_id}
             defaultIdea={project.idea}

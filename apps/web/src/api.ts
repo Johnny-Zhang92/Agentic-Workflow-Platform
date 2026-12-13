@@ -106,6 +106,51 @@ export const mafApi = {
   get: (mafRunId: string) => req<MafRun>(`/maf-runs/${mafRunId}`),
 };
 
+/* ------------------------------------------------- Workflow Spec（平台主线） */
+export type SpecNode = { id: string; kind: string; title: string; plugin_id?: string | null };
+export type SpecEdge = { source: string; target: string };
+
+export type WorkflowSpecSummary = {
+  id: string;
+  name: string;
+  version: string;
+  graph: { id: string; name: string; version: string; entry: string; nodes: SpecNode[]; edges: SpecEdge[] };
+  spec: Record<string, unknown>;
+  created_at?: string;
+  updated_at?: string;
+};
+
+export type PendingRequest = { request_id: string; prompt: string };
+
+export type WorkflowRun = {
+  run_id: string;
+  project_id: string;
+  workflow_id: string;
+  status: string;
+  input: Record<string, unknown>;
+  output: Record<string, unknown>;
+  pending: PendingRequest[];
+  checkpoint_id: string;
+  error: string;
+  created_at?: string;
+  updated_at?: string;
+};
+
+export const workflowApi = {
+  specs: () => req<WorkflowSpecSummary[]>("/workflow-specs"),
+  start: (projectId: string, body: { spec_id: string; input: Record<string, unknown> }) =>
+    req<WorkflowRun>(`/projects/${projectId}/workflow-runs`, {
+      method: "POST",
+      body: JSON.stringify(body),
+    }),
+  get: (runId: string) => req<WorkflowRun>(`/workflow-runs/${runId}`),
+  approve: (runId: string, requestId: string, decision: "approve" | "reject") =>
+    req<WorkflowRun>(`/workflow-runs/${runId}/approvals`, {
+      method: "POST",
+      body: JSON.stringify({ request_id: requestId, decision }),
+    }),
+};
+
 export type Plugin = {
   plugin_id: string;
   display_name: string;
