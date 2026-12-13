@@ -124,7 +124,40 @@ PLUGIN_SPEC: dict[str, Any] = {
     ],
 }
 
-DEMO_SPECS = (DEMO_SPEC, PLUGIN_SPEC)
+FULL_SPEC: dict[str, Any] = {
+    "id": "wf.research_full",
+    "name": "科研全流程（IDEA → RESEARCH → WRITING → REVIEW）",
+    "version": "1.0.0",
+    "nodes": [
+        {"id": "idea", "kind": "plugin", "title": "IDEA 核查", "plugin_id": "arp.idea"},
+        {"id": "gate.idea", "kind": "gate", "title": "确认研究方向", "config": {"prompt": "IDEA 核查结论是否接受？"}},
+        {"id": "research", "kind": "plugin", "title": "研究执行", "plugin_id": "arp.research"},
+        {"id": "gate.research", "kind": "gate", "title": "确认研究结果", "config": {"prompt": "实验结果是否接受？"}},
+        {"id": "writing", "kind": "plugin", "title": "论文撰写", "plugin_id": "arp.writing"},
+        {"id": "review", "kind": "plugin", "title": "同行评审", "plugin_id": "arp.review"},
+        {"id": "gate.review", "kind": "gate", "title": "确认评审意见", "config": {"prompt": "评审结论是否接受？"}},
+        {
+            "id": "next",
+            "kind": "agent",
+            "title": "定稿建议",
+            "config": {
+                "task": "根据全流程产出给出定稿与投稿建议",
+                "instructions": "你是课题组负责人，输出三条编号建议，不要重复已有结论。",
+            },
+        },
+    ],
+    "edges": [
+        {"source": "idea", "target": "gate.idea"},
+        {"source": "gate.idea", "target": "research"},
+        {"source": "research", "target": "gate.research"},
+        {"source": "gate.research", "target": "writing"},
+        {"source": "writing", "target": "review"},
+        {"source": "review", "target": "gate.review"},
+        {"source": "gate.review", "target": "next"},
+    ],
+}
+
+DEMO_SPECS = (DEMO_SPEC, PLUGIN_SPEC, FULL_SPEC)
 
 
 class SpecRegistry:

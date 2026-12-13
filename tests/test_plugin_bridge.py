@@ -73,7 +73,7 @@ def _spec(plugin_id: str | None = "arp.idea") -> WorkflowSpec:
 
 
 def _context(spec: WorkflowSpec) -> RunContext:
-    return RunContext(project_id="proj_1", run_id="wfr_1", spec=spec)
+    return RunContext(project_id="proj_1", run_id="wfr_1", spec=spec, input={"idea": "原始想法"})
 
 
 def test_plugin_node_calls_runtime_and_shapes_output():
@@ -106,7 +106,9 @@ def test_plugin_node_falls_back_to_message_idea():
     node = PluginNode(spec.nodes[0], _context(spec), runtime, FakeRegistry())
 
     asyncio.run(node({"idea": "来自输入的想法"}, spec.nodes[0]))
-    assert runtime.calls[0]["task_description"] == "来自输入的想法"
+    task = runtime.calls[0]["task_description"]
+    assert "来自输入的想法" in task
+    assert "原始想法" in task
 
 
 def test_plugin_node_requires_plugin_id_and_stage():
@@ -119,6 +121,25 @@ def test_plugin_node_requires_plugin_id_and_stage():
     node = PluginNode(spec.nodes[0], _context(spec), FakeRuntime(), FakeRegistry())
     with pytest.raises(SpecCompileError, match="没有对应的科研阶段"):
         asyncio.run(node({}, spec.nodes[0]))
+
+
+def test_downstream_task_carries_idea_and_passes_artifacts():
+    spec = _spec()
+    spec.nodes[0].config.clear()
+    runtime = FakeRuntime()
+    node = PluginNode(spec.nodes[0], _context(spec), runtime, FakeRegistry())
+
+    upstream = {
+        "summary": "上游结论：方向可行",
+        "artifacts": [_artifact().model_dump(mode="json")],
+    }
+    asyncio.run(node(upstream, spec.nodes[0]))
+
+    call = runtime.calls[0]
+    assert "原始想法" in call["task_description"]
+    assert "上游结论：方向可行" in call["task_description"]
+    assert len(call["input_artifacts"]) == 1
+    assert call["input_artifacts"][0].artifact_id == "art_1"
 
 
 def test_plugin_failure_raises_with_message():

@@ -162,7 +162,9 @@ class WorkflowRunManager:
         if row is None:
             return
         spec = WorkflowSpec.model_validate(row.spec_json)
-        context = RunContext(project_id=row.project_id, run_id=run_id, spec=spec)
+        context = RunContext(
+            project_id=row.project_id, run_id=run_id, spec=spec, input=dict(row.input_json or {})
+        )
         handlers = dict(self.handlers_for(spec, context))
 
         sink = lambda event: self._on_sink(run_id, row.project_id, spec, event)  # noqa: E731

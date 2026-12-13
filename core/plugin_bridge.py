@@ -14,9 +14,10 @@ from __future__ import annotations
 
 import asyncio
 import json
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Any
 
+from core.contracts import ArtifactRef
 from core.orchestrator import STAGE_PLUGIN
 from core.spec_compiler import NodeHandler, SpecCompileError
 from core.workflow_spec import NodeKind, NodeSpec, WorkflowSpec
@@ -32,6 +33,7 @@ class RunContext:
     project_id: str
     run_id: str
     spec: WorkflowSpec
+    input: dict[str, Any] = field(default_factory=dict)
 
 
 class PluginNode:
@@ -58,11 +60,8 @@ class PluginNode:
         stage = self.stage()
         loaded = self.registry.get(plugin_id)
 
-        task = str(
-            node.config.get("task")
-            or message.get("idea")
-            or json.dumps(message, ensure_ascii=False)
-        )[:MAX_TASK_CHARS]
+        task = str(node.config.get("task") or self._compose_task(message))[:MAX_TASK_CHARS]
+        input_refs = self._input_artifacts(message)
 
         # runtime.execute 内部 asyncio.run(...)，必须离开当前事件循环
         result = await asyncio.to_thread(
@@ -71,7 +70,7 @@ class PluginNode:
             run_id=self.context.run_id,
             stage=stage,
             loaded=loaded,
-            input_artifacts=[],
+            input_artifacts=input_refs,
             task_description=task,
             parameters=dict(node.config.get("parameters") or {}),
         )
@@ -91,6 +90,32 @@ class PluginNode:
             "artifacts": [ref.model_dump(mode="json") for ref in result.artifacts],
             "metrics": result.metrics,
         }
+
+    def _compose_task(self, message: dict[str, Any]) -> str:
+        """下游插件需要原始 Idea + 上游结论，而不是一串 JSON。"""
+        idea = str((self.context.input or {}).get("idea") or "").strip()
+        upstream = message.get("summary") or message.get("text") or ""
+        if not upstream and message.get("idea"):
+            upstream = str(message["idea"])
+        parts = [f"研究想法：{idea}"] if idea else []
+        if upstream:
+            parts.append(f"上游产出：{str(upstream)[:1200]}")
+        if not parts:
+            return json.dumps(message, ensure_ascii=False)
+        return "\n\n".join(parts)
+
+    @staticmethod
+    def _input_artifacts(message: dict[str, Any]) -> list[ArtifactRef]:
+        """把上游节点产物转回 ArtifactRef，供插件读取材料。"""
+        refs: list[ArtifactRef] = []
+        for item in message.get("artifacts") or []:
+            if not isinstance(item, dict):
+                continue
+            try:
+                refs.append(ArtifactRef.model_validate(item))
+            except Exception:  # noqa: BLE001 - 非本平台的产物引用直接跳过
+                continue
+        return refs
 
 
 def build_plugin_handlers(spec: WorkflowSpec, context: RunContext, *, runtime: Any, registry: Any) -> dict[str, NodeHandler]:
