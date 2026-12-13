@@ -88,10 +88,10 @@ Parent Workflow（平台组装）
 | 子图组合 | `WorkflowExecutor(workflow, id=..., allow_direct_output=..., propagate_request=...)` | ✅ | PoC-01 |
 | 人工门禁 | `ctx.request_info` + `@response_handler` | ✅（跨进程） | PoC-01：进程重启后从 checkpoint 恢复 |
 | Checkpoint | `FileCheckpointStorage` / `InMemoryCheckpointStorage` + `run(checkpoint_id=...)` | ✅ 单机 | PoC-01：JSON 文件落盘，新进程恢复成功 |
-| 事件 | `WorkflowEvent` / `WorkflowRunResult.get_outputs()/get_request_info_events()/status_timeline()` | ✅ | PoC-01 |
-| 拓扑导出 | `WorkflowViz`、`Workflow.to_dict()` | 待验证 | Phase 0 第 5 项 |
-| 编排模式 | `SequentialBuilder` / `ConcurrentBuilder` / `GroupChatBuilder` / `HandoffBuilder` / `MagenticBuilder` | 待验证 | Phase 0 第 5 项 |
-| 声明式工作流 | `agent_framework_declarative`（`WorkflowFactory`、外部输入、MCP 工具、工具审批） | 待验证 | Phase 0 第 5 项；import 会引入 pythonnet/.NET |
+| 事件 | `WorkflowEvent` / `WorkflowRunResult.get_outputs()/get_request_info_events()/status_timeline()` | ✅（父图只看边界） | PoC-03：父图事件流只含 `WorkflowExecutor` 节点，子图内部 executor 事件不外泄 |
+| 拓扑导出 | `Workflow.to_dict()`（executors/edge_groups/start）+ `WorkflowViz.to_mermaid()` | ✅ | PoC-05：mermaid 含 fan-in 汇合节点，可直接喂 React Flow |
+| 编排模式 | `SequentialBuilder` / `ConcurrentBuilder` / `GroupChatBuilder` / `HandoffBuilder` / `MagenticBuilder` | 未单独验证（图纸能力） | 与 `add_chain`/`add_fan_out_edges` 同源，Phase 1 用 Spec 编译时不依赖 Builder |
+| 声明式工作流 | `agent_framework_declarative.WorkflowFactory.create_workflow_from_yaml` | ⚠️ 受限 | PoC-05：字面量 YAML 可执行；任何 `=` 表达式（含 If 条件、变量引用）需 PowerFx + dotnet，本机不可用 |
 
 ### 3.5 降级方案（预先约定）
 
@@ -237,9 +237,9 @@ MAF 没有名为 Skill 的一等概念。ARP 约定：**Skill = 可被注入的�
 |---|---|---|---|
 | 1 | 子图组合（插件图嵌入父图） | 事件、输出转发、错误传播、并行度可观测 | ✅ 已通过 |
 | 2 | 门禁等待与跨进程恢复 | 进程被杀后从 checkpoint 恢复并完成 | ✅ 已通过 |
-| 3 | 框架事件 → 产品事件映射 | 仅凭产品事件即可渲染拓扑与状态 | 待做 |
+| 3 | 框架事件 → 产品事件映射 | 仅凭产品事件即可渲染拓扑与状态 | ⚠️ 部分通过（内部节点不可见，见 A.4） |
 | 4 | 依赖最小化与版本锁定 | 镜像 ≤ 600 MB、包 ≤ 50、import ≤ 100 ms | ✅ 已达成 |
-| 5 | 声明式 YAML ↔ 可视化 ↔ 版本 diff | 同一 Workflow 可被 YAML 定义、渲染、diff | 待做 |
+| 5 | 声明式 YAML ↔ 可视化 ↔ 版本 diff | 同一 Workflow 可被 YAML 定义、渲染、diff | ⚠️ 部分通过（表达式受限，见 A.5） |
 
 交付：MAF 能力矩阵（本文 §3.4）、两层 Workflow PoC（`scripts/poc/`）、Manifest 与 IO 协议初稿、技术风险清单。
 
@@ -329,3 +329,35 @@ Spec 模板、声明式配置、可视化编辑（输出 MAF declarative/Workflo
 | 安装包数 | 219 | 33 |
 | `agent-framework-*` 包 | 31 | 1（core） |
 | `import agent_framework` | — | 28 ms，无 .NET 依赖 |
+
+### A.4 PoC-03：事件映射（`scripts/poc/maf_event_mapping_poc.py`）
+
+期望：只靠产品事件就能画出父图与插件内部拓扑。
+
+结果：
+
+- 产品事件映射本身成立：`superstep_*` → `phase.*`、`executor_invoked/completed` → `node.started/completed`、`request_info` → `approval.required`，字段可覆盖 UI 需要。
+- **但父图事件流只包含 `WorkflowExecutor` 边界节点**（`parent.intake`、`plugin.idea`、`plugin.research`），子图内部的 `idea.seed` / 三个 critic / `research.gate` 一律不可见。
+- 结论：**插件内部可观测性不能依赖 MAF 事件外泄**。两条路：
+  1. 平台持有插件的图描述（Spec），由平台构建图并给每个节点套一层上报 executor（本方案选定）；
+  2. 插件在 executor 内主动向注入的 sink 上报（SDK 提供基类）。
+- 这条直接支撑 §3.3 硬约束 3：Spec 归平台，不是架构洁癖，而是可观测性的前提。
+
+### A.5 PoC-05：声明式与可视化（`scripts/poc/maf_declarative_viz_poc.py`）
+
+| 项 | 结果 |
+|---|---|
+| 图导出 | ✅ `to_dict()` 给出 executors / edge_groups / start；`WorkflowViz.to_mermaid()` 生成带 fan-in 汇合点的 mermaid，可直接转 React Flow |
+| 字面量 YAML | ✅ `kind: Workflow` + `SetVariable`/`SendActivity` 可编译并执行，输出 `idea brief ready` |
+| 表达式 YAML | ❌ `=Local.Idea` 报 `PowerFx is not available (dotnet runtime not installed)` |
+| 条件分支 YAML | ⚠️ 图能编译出来（`check_flag_eval`/`check_flag_else_pass`），但 `condition` 求值同样需要 PowerFx，运行即失败 |
+
+结论：
+
+1. **声明式 YAML 不设为 ARP 的主格式**：它的表达式层依赖 .NET + PowerFx，与 §8 的"瘦镜像、无 .NET"直接冲突。
+2. 平台自建 Workflow Spec（§3.3），编译到 MAF Python 图 API；declarative YAML 仅作为可选的导入/导出格式，且只承诺字面量能力。
+3. 图形化编辑器（Phase 4）的输出目标是**ARP Spec**，不是 MAF YAML；两者之间可做无损度有限的转换。
+
+### A.6 Phase 1 起步（同日）
+
+依据 A.4 的结论，Phase 1 第一块实现为 **Spec + 编译器**（`core/workflow_spec.py`、`core/spec_compiler.py`）：平台按 Spec 构建图、给每个节点套上报层，从根上解决"子图内部不可见"的问题。测试见 `tests/test_workflow_spec.py`、`tests/test_spec_compiler.py`。
