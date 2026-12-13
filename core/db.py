@@ -235,6 +235,25 @@ class MafRunRow(Base):
     updated_at: Mapped[str] = mapped_column(String(40), default=utcnow)
 
 
+class WorkflowRunRow(Base):
+    """按 Workflow Spec 执行的一次运行（Phase 1 起的主线运行表）。"""
+
+    __tablename__ = "workflow_runs"
+
+    id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    project_id: Mapped[str] = mapped_column(String(64), index=True)
+    workflow_id: Mapped[str] = mapped_column(String(64), index=True)
+    spec_json: Mapped[dict[str, Any]] = mapped_column(JSON, default=dict)
+    input_json: Mapped[dict[str, Any]] = mapped_column(JSON, default=dict)
+    status: Mapped[str] = mapped_column(String(30), default="RUNNING")
+    output_json: Mapped[dict[str, Any]] = mapped_column(JSON, default=dict)
+    pending_json: Mapped[list[dict[str, Any]]] = mapped_column(JSON, default=list)
+    checkpoint_id: Mapped[str] = mapped_column(String(64), default="")
+    error: Mapped[str] = mapped_column(Text, default="")
+    created_at: Mapped[str] = mapped_column(String(40), default=utcnow)
+    updated_at: Mapped[str] = mapped_column(String(40), default=utcnow)
+
+
 def ensure_schema(engine) -> None:
     """轻量迁移：为已存在的库补新增列（V0.2 的 paused_from / retry_count）。
 

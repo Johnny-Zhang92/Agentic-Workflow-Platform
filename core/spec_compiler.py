@@ -18,7 +18,7 @@ import inspect
 from collections.abc import Awaitable, Callable
 from typing import Any
 
-from agent_framework import Executor, WorkflowBuilder, WorkflowContext, handler
+from agent_framework import Executor, WorkflowBuilder, WorkflowContext, handler, response_handler
 
 from core.workflow_spec import NodeKind, NodeSpec, WorkflowSpec
 
@@ -99,6 +99,51 @@ class _FanInExecutor(Executor):
             await ctx.send_message(result)
 
 
+class GateRejected(RuntimeError):
+    """门禁被驳回。RunManager 据此把运行标记为 REJECTED 而不是 FAILED。"""
+
+    def __init__(self, node_id: str) -> None:
+        super().__init__(f"门禁被驳回：{node_id}")
+        self.node_id = node_id
+
+
+class _GateExecutor(Executor):
+    """人工门禁：`request_info` 停下等人，外部批准后放行，驳回则中止。
+
+    门禁不需要 handler：它的行为由平台定义，审批结果来自 API。
+    """
+
+    def __init__(self, node: NodeSpec, sink: TraceSink | None, *, terminal: bool) -> None:
+        super().__init__(id=node.id)
+        self._node = node
+        self._sink = sink
+        self._terminal = terminal
+
+    @handler
+    async def ask(self, message: dict, ctx: WorkflowContext[dict]) -> None:
+        ctx.set_state("pending", message)
+        prompt = str(self._node.config.get("prompt") or self._node.title or f"确认 {self._node.id}")
+        _emit(self._sink, "gate.pending", self._node, request_id=self._node.id, prompt=prompt)
+        await ctx.request_info(
+            {"node_id": self._node.id, "prompt": prompt, "payload": message},
+            response_type=bool,
+            request_id=self._node.id,
+        )
+
+    @response_handler
+    async def answer(self, original: Any, response: bool, ctx: WorkflowContext[dict]) -> None:
+        pending = dict(ctx.get_state("pending", {}) or {})
+        approved = bool(response)
+        _emit(self._sink, "gate.resolved", self._node, request_id=self._node.id, approved=approved)
+        if not approved:
+            raise GateRejected(self._node.id)
+        result = {**pending, "gate": self._node.id, "approved": True}
+        if self._terminal:
+            await ctx.yield_output(result)
+        else:
+            await ctx.send_message(result)
+
+
 def compile_workflow(
     spec: WorkflowSpec,
     handlers: dict[str, NodeHandler],
@@ -116,7 +161,9 @@ def compile_workflow(
         sink: 产品事件接收器（通常是 EventBus 的 emit 包装）。
         checkpoint_storage: MAF CheckpointStorage，门禁恢复需要。
     """
-    missing = sorted({node.id for node in spec.nodes} - set(handlers))
+    missing = sorted(
+        {node.id for node in spec.nodes if node.kind is not NodeKind.GATE} - set(handlers)
+    )
     if missing:
         raise SpecCompileError(f"以下节点缺少 handler：{missing}")
 
@@ -124,6 +171,9 @@ def compile_workflow(
     for node in spec.nodes:
         multi_input = len(spec.predecessors(node.id)) > 1
         terminal = not spec.successors(node.id)
+        if node.kind is NodeKind.GATE:
+            executors[node.id] = _GateExecutor(node, sink, terminal=terminal)
+            continue
         cls = _FanInExecutor if multi_input else _NodeExecutor
         executors[node.id] = cls(node, handlers[node.id], sink, terminal=terminal)
 

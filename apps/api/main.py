@@ -38,7 +38,10 @@ from core.orchestrator import ResearchOrchestrator
 from core.plugin_registry import PluginRegistry
 from core.plugin_runtime import PluginRuntime
 from core.runner_client import RunnerClient
+from core.runs import RunManagerError, WorkflowRunManager
 from core.settings import get_settings
+from core.spec_handlers import build_handlers as build_spec_handlers
+from core.workflow_spec import WorkflowSpec
 
 settings = get_settings()
 SessionLocal = make_session_factory(settings.database_url)
@@ -55,6 +58,12 @@ maf_workflow = MafIdeaWorkflow(
     artifact_store=artifacts,
     gateway=models,
     model_name=settings.model_name,
+)
+run_manager = WorkflowRunManager(
+    SessionLocal,
+    events,
+    checkpoint_root=Path(settings.artifact_root).parent / "checkpoints",
+    handlers_for=lambda spec: build_spec_handlers(spec, models),
 )
 
 app = FastAPI(title="ARP-Lite Platform", version="0.1.0")
@@ -312,6 +321,58 @@ def get_maf_run(maf_run_id: str) -> dict:
     if run is None:
         raise HTTPException(404, "多 Agent 运行不存在")
     return run
+
+
+# --------------------------------------------------------------------- Workflow Spec 运行
+class WorkflowRunIn(BaseModel):
+    spec: dict
+    input: dict = Field(default_factory=dict)
+
+
+class WorkflowApprovalIn(BaseModel):
+    request_id: str
+    decision: str = "approve"
+    note: str = ""
+
+
+@app.post("/api/v1/projects/{project_id}/workflow-runs")
+def start_workflow_run(project_id: str, payload: WorkflowRunIn) -> dict:
+    """按 Workflow Spec 启动一次运行；门禁会让它停在 WAITING_APPROVAL。"""
+    with SessionLocal() as session:
+        if session.get(Project, project_id) is None:
+            raise HTTPException(404, "项目不存在")
+    try:
+        spec = WorkflowSpec.model_validate(payload.spec)
+    except Exception as exc:  # noqa: BLE001
+        raise HTTPException(400, f"Workflow Spec 非法：{exc}") from exc
+    try:
+        return run_manager.start(project_id, spec, payload.input)
+    except RunManagerError as exc:
+        raise HTTPException(400, str(exc)) from exc
+
+
+@app.get("/api/v1/projects/{project_id}/workflow-runs")
+def list_workflow_runs(project_id: str, limit: int = Query(20, ge=1, le=100)) -> list[dict]:
+    return run_manager.list_for_project(project_id, limit=limit)
+
+
+@app.get("/api/v1/workflow-runs/{run_id}")
+def get_workflow_run(run_id: str) -> dict:
+    run = run_manager.get(run_id)
+    if run is None:
+        raise HTTPException(404, "运行不存在")
+    return run
+
+
+@app.post("/api/v1/workflow-runs/{run_id}/approvals")
+def approve_workflow_run(run_id: str, payload: WorkflowApprovalIn) -> dict:
+    """批准或驳回门禁；恢复从 checkpoint 续跑，进程重启后同样有效。"""
+    if payload.decision not in {"approve", "reject"}:
+        raise HTTPException(400, "decision 只能是 approve / reject")
+    try:
+        return run_manager.approve(run_id, payload.request_id, payload.decision == "approve")
+    except RunManagerError as exc:
+        raise HTTPException(409, str(exc)) from exc
 
 
 # --------------------------------------------------------------------- 事件 / SSE
