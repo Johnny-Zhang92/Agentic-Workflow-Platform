@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import time
+from enum import Enum
 
 import pytest
 
@@ -86,6 +87,26 @@ def test_missing_handler_fails_at_compile_time():
     spec = _spec(["a", "b"], [("a", "b")])
     with pytest.raises(SpecCompileError, match="缺少 handler"):
         compile_workflow(spec, {"a": lambda message, node: None})
+
+
+def test_non_json_safe_output_is_rejected():
+    """MAF checkpoint 用 pickle + 类型白名单，非 JSON 类型会让 checkpoint 静默失败。"""
+
+    class Color(str, Enum):
+        RED = "red"
+
+    async def bad(message: dict, node: NodeSpec) -> dict:
+        return {"color": Color.RED, "when": object()}
+
+    async def ok(message: dict, node: NodeSpec) -> dict:
+        return {"ok": True}
+
+    spec = _spec(["a", "b"], [("a", "b")])
+    workflow = compile_workflow(spec, {"a": bad, "b": ok})
+
+    with pytest.raises(Exception) as excinfo:
+        asyncio.run(workflow.run({}))
+    assert "JSON-safe" in str(excinfo.value)
 
 
 def test_handler_error_emits_node_failed_and_propagates():

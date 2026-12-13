@@ -20,10 +20,11 @@ from typing import Any
 from core.contracts import new_id
 from core.db import WorkflowRunRow, utcnow
 from core.events import EventBus
+from core.plugin_bridge import RunContext
 from core.spec_compiler import GateRejected, NodeHandler, compile_workflow
 from core.workflow_spec import WorkflowSpec
 
-HandlersFor = Callable[[WorkflowSpec], Mapping[str, NodeHandler]]
+HandlersFor = Callable[[WorkflowSpec, RunContext], Mapping[str, NodeHandler]]
 
 RUNNING = "RUNNING"
 WAITING_APPROVAL = "WAITING_APPROVAL"
@@ -161,7 +162,8 @@ class WorkflowRunManager:
         if row is None:
             return
         spec = WorkflowSpec.model_validate(row.spec_json)
-        handlers = dict(self.handlers_for(spec))
+        context = RunContext(project_id=row.project_id, run_id=run_id, spec=spec)
+        handlers = dict(self.handlers_for(spec, context))
 
         sink = lambda event: self._on_sink(run_id, row.project_id, spec, event)  # noqa: E731
         workflow = compile_workflow(
@@ -264,7 +266,7 @@ class WorkflowRunManager:
         if not isinstance(config, dict):
             return
         result = event.get("result") or {}
-        text = result.get("text") if isinstance(result, dict) else None
+        text = result.get("text") or result.get("summary") if isinstance(result, dict) else None
         body = f"# {node.title or node.id}\n\n## {config.get('section') or '内容'}\n\n{text or json.dumps(result, ensure_ascii=False)}\n"
         ref = self.artifact_store.put_text(
             project_id=project_id,

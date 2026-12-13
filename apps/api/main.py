@@ -35,6 +35,7 @@ from core.events import EventBus
 from core.maf_workflow import MAF_VERSION, MafIdeaWorkflow
 from core.model_gateway import ModelGateway
 from core.orchestrator import ResearchOrchestrator
+from core.plugin_bridge import RunContext, build_plugin_handlers
 from core.plugin_registry import PluginRegistry
 from core.plugin_runtime import PluginRuntime
 from core.runner_client import RunnerClient
@@ -60,11 +61,18 @@ maf_workflow = MafIdeaWorkflow(
     gateway=models,
     model_name=settings.model_name,
 )
+def _handlers_for(spec: WorkflowSpec, context: RunContext):
+    """agent 节点走 Model Gateway；plugin 节点桥接到既有插件运行时。"""
+    handlers = dict(build_spec_handlers(spec, models))
+    handlers.update(build_plugin_handlers(spec, context, runtime=runtime, registry=registry))
+    return handlers
+
+
 run_manager = WorkflowRunManager(
     SessionLocal,
     events,
     checkpoint_root=Path(settings.artifact_root).parent / "checkpoints",
-    handlers_for=lambda spec: build_spec_handlers(spec, models),
+    handlers_for=_handlers_for,
     artifact_store=artifacts,
 )
 spec_registry = SpecRegistry(SessionLocal)

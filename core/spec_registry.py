@@ -93,33 +93,68 @@ DEMO_SPEC: dict[str, Any] = {
 }
 
 
+PLUGIN_SPEC: dict[str, Any] = {
+    "id": "wf.idea_plugin",
+    "name": "IDEA 插件（文献核查 → 门禁 → 下一步）",
+    "version": "1.0.0",
+    "nodes": [
+        {
+            "id": "idea",
+            "kind": "plugin",
+            "title": "IDEA 插件",
+            "plugin_id": "arp.idea",
+            "config": {
+                "artifact": {"type": "idea_brief", "filename": "idea-audit.md", "section": "核查结论"}
+            },
+        },
+        {"id": "gate.idea", "kind": "gate", "title": "确认研究方案", "config": {"prompt": "是否接受 IDEA 插件的核查结论？"}},
+        {
+            "id": "next",
+            "kind": "agent",
+            "title": "下一步",
+            "config": {
+                "task": "基于已批准的核查结论给出三条下一步动作",
+                "instructions": "你是项目经理，输出三条编号行动，不要重复已有结论。",
+            },
+        },
+    ],
+    "edges": [
+        {"source": "idea", "target": "gate.idea"},
+        {"source": "gate.idea", "target": "next"},
+    ],
+}
+
+DEMO_SPECS = (DEMO_SPEC, PLUGIN_SPEC)
+
+
 class SpecRegistry:
     def __init__(self, session_factory: Any) -> None:
         self.session_factory = session_factory
 
     def seed_demo(self) -> None:
-        """登记/刷新默认示例流程（已存在且内容一致时保持不动）。"""
-        with self.session_factory() as session:
-            row = session.get(WorkflowSpecRow, DEMO_SPEC["id"])
-            if row is None:
-                session.add(
-                    WorkflowSpecRow(
-                        id=DEMO_SPEC["id"],
-                        name=DEMO_SPEC["name"],
-                        version=DEMO_SPEC["version"],
-                        spec_json=DEMO_SPEC,
-                        created_at=utcnow(),
-                        updated_at=utcnow(),
+        """登记/刷新默认模板（已存在且内容一致时保持不动）。"""
+        for demo in DEMO_SPECS:
+            with self.session_factory() as session:
+                row = session.get(WorkflowSpecRow, demo["id"])
+                if row is None:
+                    session.add(
+                        WorkflowSpecRow(
+                            id=demo["id"],
+                            name=demo["name"],
+                            version=demo["version"],
+                            spec_json=demo,
+                            created_at=utcnow(),
+                            updated_at=utcnow(),
+                        )
                     )
-                )
-                session.commit()
-                return
-            if row.spec_json != DEMO_SPEC:
-                row.name = DEMO_SPEC["name"]
-                row.version = DEMO_SPEC["version"]
-                row.spec_json = DEMO_SPEC
-                row.updated_at = utcnow()
-                session.commit()
+                    session.commit()
+                    continue
+                if row.spec_json != demo:
+                    row.name = demo["name"]
+                    row.version = demo["version"]
+                    row.spec_json = demo
+                    row.updated_at = utcnow()
+                    session.commit()
 
     def list(self) -> list[dict[str, Any]]:
         with self.session_factory() as session:

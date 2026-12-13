@@ -1,11 +1,11 @@
-"""Workflow Spec Registry：默认模板、登记与查询。"""
+﻿"""Workflow Spec Registry：默认模板、登记与查询。"""
 
 from __future__ import annotations
 
 from pathlib import Path
 
 from core.db import make_session_factory
-from core.spec_registry import DEMO_SPEC, SpecRegistry
+from core.spec_registry import DEMO_SPEC, DEMO_SPECS, SpecRegistry
 from core.workflow_spec import NodeKind, WorkflowSpec
 
 
@@ -22,10 +22,11 @@ def test_seed_demo_registers_runnable_spec(tmp_path: Path):
     registry.seed_demo()  # 幂等
 
     items = registry.list()
-    assert len(items) == 1
-    assert items[0]["id"] == DEMO_SPEC["id"]
+    assert len(items) == len(DEMO_SPECS)
+    demo = next(item for item in items if item["id"] == DEMO_SPEC["id"])
+    assert demo["id"] == DEMO_SPEC["id"]
 
-    spec = WorkflowSpec.model_validate(items[0]["spec"])
+    spec = WorkflowSpec.model_validate(demo["spec"])
     assert [node.id for node in spec.gates()] == ["gate.plan"]
     assert spec.successors("seed") == ["lit", "method", "risk"]
     assert len(spec.predecessors("merge")) == 3

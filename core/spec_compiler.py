@@ -15,6 +15,7 @@
 from __future__ import annotations
 
 import inspect
+import json
 from collections.abc import Awaitable, Callable
 from typing import Any
 
@@ -42,6 +43,16 @@ async def _invoke(fn: NodeHandler, message: dict[str, Any], node: NodeSpec) -> d
         result = await result
     if result is not None and not isinstance(result, dict):
         raise SpecCompileError(f"节点 {node.id} 的 handler 必须返回 dict 或 None，收到 {type(result).__name__}")
+    if result is not None:
+        # 节点消息会被写进 MAF checkpoint（pickle + 类型白名单），
+        # 混入枚举/自定义类会让 checkpoint 静默失败，所以在这里直接拦住。
+        try:
+            json.dumps(result, ensure_ascii=False)
+        except TypeError as exc:
+            raise SpecCompileError(
+                f"节点 {node.id} 的输出不是 JSON-safe 的（{exc}）；"
+                "请用 model_dump(mode='json') 或只返回基本类型"
+            ) from exc
     return result
 
 

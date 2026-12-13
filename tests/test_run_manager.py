@@ -1,4 +1,4 @@
-"""Run Manager：门禁暂停、审批恢复、驳回与事件。"""
+﻿"""Run Manager：门禁暂停、审批恢复、驳回与事件。"""
 
 from __future__ import annotations
 
@@ -29,7 +29,7 @@ def _spec() -> WorkflowSpec:
     )
 
 
-def _handlers(spec: WorkflowSpec) -> dict:
+def _handlers(spec: WorkflowSpec, _context=None) -> dict:
     async def draft(message: dict, node: NodeSpec) -> dict:
         return {"plan": "最小实验：两阶段 MDP"}
 
@@ -167,7 +167,7 @@ def test_node_with_artifact_config_writes_artifact(tmp_path: Path):
         edges=[EdgeSpec(source="draft", target="write")],
     )
 
-    def handlers(_spec: WorkflowSpec) -> dict:
+    def handlers(_spec: WorkflowSpec, _ctx=None) -> dict:
         async def draft(message: dict, node: NodeSpec) -> dict:
             return {"plan": "x"}
 
